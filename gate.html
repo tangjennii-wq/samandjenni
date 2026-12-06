@@ -113,16 +113,19 @@
         <!-- The visible label said the same words as the button directly below
              it. Kept for screen readers only, since the field still needs a
              name — the placeholder alone isn't an accessible label. -->
-        <label class="sr-only" for="lastname">Your e-mail</label>
-        <input id="lastname" name="lastname" type="email" autocomplete="email" autofocus
-               inputmode="email" placeholder="your e-mail"
-               spellcheck="false" autocapitalize="off" />
+        <label class="sr-only" for="lastname">Your full name</label>
+        <!-- Name first, Dec 2026: the printed invitation's QR code is the same
+             for everyone, so the name is what tells us whose events to show.
+             An email still works in the same box (login.js spots the @). -->
+        <input id="lastname" name="lastname" type="text" autocomplete="name" autofocus
+               placeholder="your first and last name"
+               spellcheck="false" autocapitalize="words" />
         <button type="submit">Find my invitation &rarr;</button>
       </form>
 
       <div class="err" id="err"></div>
-      <p class="hint">Enter your e-mail (the one we have on file).<br>
-        Different email, or can&rsquo;t get in? Text us and we&rsquo;ll sort it.</p>
+      <p class="hint">Your name as it&rsquo;s written on your invitation.<br>
+        Your e-mail works too. Can&rsquo;t get in? Text us and we&rsquo;ll sort it.</p>
       <!-- No "have a look around first" link: with the whole site private there
            is nowhere for it to go. The .skip / .gate-foot styles below are left
            in place deliberately — this has been on and off twice now, so
@@ -152,10 +155,13 @@
   var e = new URLSearchParams(location.search).get('e');
 
   var MSG = {
-    pass: "we can't find that one — try the email we sent this to ♡",
-    name: "we just need your email ♡",
-    email: "the site opens with your email now — the address we sent this to ♡",
-    list: "we can't find that email — it may be a different one to the address we have. text us and we'll add it ♡"
+    pass: "we can't find you yet. try the name on your invitation ♡",
+    name: "we just need your name ♡",
+    full: "we just need your first and last name ♡",
+    notfound: "we can't find that name. try it the way it's written on your invitation, or the name of the person it's addressed to. still stuck? text us ♡",
+    down: "the guest list isn't answering right now. give it a minute and try again ♡",
+    email: "we just need your name ♡",
+    list: "we can't find that email. try your name instead, or text us and we'll add it ♡"
   };
 
   /* ── a surname shared by several guests ─────────────────────────────────
