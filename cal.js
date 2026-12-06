@@ -12,10 +12,10 @@
      of the site hides that event from them; this quietly handed it over. */
   function tier(){
     var raw = document.documentElement.getAttribute('data-tier') || '';
-    return /^[0-5]$/.test(raw) ? parseInt(raw, 10) : 0;
+    return /^[0-6]$/.test(raw) ? parseInt(raw, 10) : 0;
   }
   // Tier 5 is at the Friday welcome party too, but is not in the 1-3 range.
-  var seesFriday = [1, 2, 3, 5].indexOf(tier()) > -1;
+  var seesFriday = [1, 2, 3, 5, 6].indexOf(tier()) > -1;
 
   /* The block of days to reserve. This is the WEDDING WEEKEND -- Friday and
      Saturday -- not the full invitation schedule, matching the crest date line.

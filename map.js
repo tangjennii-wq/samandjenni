@@ -545,11 +545,11 @@
     var raw = document.documentElement.getAttribute('data-tier') || '';
     // 4, not 3. Once tier 4 existed, 3 stopped being the least permissive tier,
     // and an unrecognised value was quietly being shown the Friday venue.
-    return /^[0-5]$/.test(raw) ? parseInt(raw, 10) : 4;
+    return /^[0-6]$/.test(raw) ? parseInt(raw, 10) : 4;
   }
   // The Friday welcome party is tiers 1–3, matching personalize.js and the
   // event cards. Tier 4 is Saturday only.
-  function seesWelcome(){ return [1, 2, 3, 5].indexOf(sjTier()) > -1; }
+  function seesWelcome(){ return [1, 2, 3, 5, 6].indexOf(sjTier()) > -1; }
 
   var markerIndex = {};
 

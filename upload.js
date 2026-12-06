@@ -261,7 +261,7 @@
       : rpc('guest_tier', key);
     ask.then(function(t){
       t = String(t == null ? '' : t);
-      if (!/^[1-5]$/.test(t) || t === have) return;
+      if (!/^[1-6]$/.test(t) || t === have) return;
       try { if (sessionStorage.getItem('sj-tier-refreshed') === t) return;
             sessionStorage.setItem('sj-tier-refreshed', t); } catch (e) { return; }
       document.cookie = 'sj_tier=' + t + '; Path=/; Max-Age=' + (60*60*24*400) + '; SameSite=Lax; Secure';

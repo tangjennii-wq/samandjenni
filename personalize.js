@@ -82,7 +82,7 @@ window.SJ_FEATURES = { overUnder: false };
   // Friday party and the Pierre's street address.
   var signedIn = !!guest;
   var tier = !signedIn ? 0
-           : (/^[1-5]$/.test(rawTier) ? parseInt(rawTier, 10) : 4);
+           : (/^[1-6]$/.test(rawTier) ? parseInt(rawTier, 10) : 4);
 
   // Tiers 1-4 nest: 1 contains 2 contains 3 contains 4. TIER 5 DOES NOT.
   // It is the residency crowd -- Thursday, the welcome party, the wedding and
@@ -91,13 +91,15 @@ window.SJ_FEATURES = { overUnder: false };
   // explicit membership check rather than `tier <= n`. Any new code that
   // reaches for a `<=` comparison on tier will silently invite tier 5 to the
   // rehearsal, or drop them from Friday.
+  // TIER 6 sits outside it too: tier 2 plus Sunday brunch (rehearsal, Friday,
+  // the wedding and brunch, but no Thursday). Added Dec 2026 for one guest.
   function sees_(list){ return list.indexOf(tier) > -1; }
   var sees = {
     thursday:  sees_([1, 5]),
-    rehearsal: sees_([1, 2]),
-    friday:    sees_([1, 2, 3, 5]),   // Friday welcome party
+    rehearsal: sees_([1, 2, 6]),
+    friday:    sees_([1, 2, 3, 5, 6]),   // Friday welcome party
     saturday:  true,                  // the wedding itself is public, minus the details
-    sunday:    sees_([1, 5])          // brunch = same group as Thursday
+    sunday:    sees_([1, 5, 6])       // brunch: Thursday's group plus tier 6
   };
 
   document.documentElement.setAttribute('data-tier', String(tier));
@@ -110,7 +112,7 @@ window.SJ_FEATURES = { overUnder: false };
      form and in the per-event calendar links — that is where the detail belongs. */
   var DATES = { 0:'March 2027', 1:'March 19–20, 2027', 2:'March 19–20, 2027',
                 3:'March 19–20, 2027', 4:'March 20, 2027',
-                5:'March 19–20, 2027' };
+                5:'March 19–20, 2027', 6:'March 19–20, 2027' };
   var dateEl = document.querySelector('[data-dates]');
   if (dateEl && DATES[tier]) dateEl.textContent = DATES[tier];
 
@@ -123,7 +125,8 @@ window.SJ_FEATURES = { overUnder: false };
   // "3.19.27 - 3.20.27" in the crest while the eyebrow three inches below said
   // MARCH 18-21. Two different answers on one screen.
   var SHORT = { 0:'3.20.27', 1:'3.19.27 – 3.20.27', 2:'3.19.27 – 3.20.27',
-                3:'3.19.27 – 3.20.27', 4:'3.20.27', 5:'3.19.27 – 3.20.27' };
+                3:'3.19.27 – 3.20.27', 4:'3.20.27', 5:'3.19.27 – 3.20.27',
+                6:'3.19.27 – 3.20.27' };
   document.querySelectorAll('[data-dates-short]').forEach(function (el) {
     if (SHORT[tier]) el.textContent = SHORT[tier];
   });

@@ -1511,8 +1511,8 @@ html.sj-veil .sjsheet{z-index:2800}</style>
     if (!el) return;
 
     var raw = (document.documentElement.getAttribute('data-tier') || '').trim();
-    var tier = /^[0-5]$/.test(raw) ? parseInt(raw, 10) : 4;
-    var seesFriday = [1, 2, 3, 5].indexOf(tier) > -1;
+    var tier = /^[0-6]$/.test(raw) ? parseInt(raw, 10) : 4;
+    var seesFriday = [1, 2, 3, 5, 6].indexOf(tier) > -1;
 
     function line(text) {
       var span = document.createElement('span');
