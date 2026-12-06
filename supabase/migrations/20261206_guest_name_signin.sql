@@ -105,14 +105,14 @@ language plpgsql stable security definer set search_path = public as $$
 #variable_conflict use_column
 declare
   n text := public.sj_norm(p_name);
-  w text[]; first text; last text; cand text[]; hids text[]; best int;
+  w text[]; fw text; lw text; cand text[]; hids text[]; best int; lim int;
 begin
   if n = '' or position(' ' in n) = 0 then return; end if;   -- full name only
   w := string_to_array(n, ' ');
-  first := w[1]; last := w[array_length(w,1)];
+  fw := w[1]; lw := w[array_length(w,1)];
 
-  cand := array[n, first || ' ' || last, last || ' ' || first]
-       || array(select v || ' ' || last from public.sj_first_variants(first) v);
+  cand := array[n, fw || ' ' || lw, lw || ' ' || fw]
+       || array(select v || ' ' || lw from public.sj_first_variants(fw) v);
 
   -- 1. exact spellings, with first-name variants and either word order
   select array_agg(distinct g.hid) into hids
@@ -125,7 +125,8 @@ begin
   -- 3. one or two slipped letters, only if a single household is closest
   if hids is null and length(n) >= 7 then
     select min(public.sj_lev(g.name, n)) into best from public.wedding_guest_names g;
-    if best <= case when length(n) >= 12 then 2 else 1 end then
+    lim := case when length(n) >= 12 then 2 else 1 end;  -- own line: plpgsql IF stops at the first THEN
+    if best <= lim then
       select array_agg(distinct g.hid) into hids from public.wedding_guest_names g
        where public.sj_lev(g.name, n) = best;
     end if;
