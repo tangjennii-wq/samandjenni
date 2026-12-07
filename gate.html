@@ -113,16 +113,24 @@
         <!-- The visible label said the same words as the button directly below
              it. Kept for screen readers only, since the field still needs a
              name — the placeholder alone isn't an accessible label. -->
-        <label class="sr-only" for="lastname">Your e-mail</label>
-        <input id="lastname" name="lastname" type="email" autocomplete="email" autofocus
-               inputmode="email" placeholder="your e-mail"
-               spellcheck="false" autocapitalize="off" />
+        <!-- First and last name, two fields. The QR code on the invitation
+             opens the site, and the guest list is keyed by full name, so this
+             is the whole sign-in. The two are joined into `lastname` (the
+             field name login.js has always read) by the script below; the
+             server also reads first/last directly, so it works without JS. -->
+        <label class="sr-only" for="first">First name</label>
+        <input id="first" name="first" type="text" autocomplete="given-name" autofocus
+               placeholder="first name" autocapitalize="words" spellcheck="false" />
+        <label class="sr-only" for="last">Last name</label>
+        <input id="last" name="last" type="text" autocomplete="family-name"
+               placeholder="last name" autocapitalize="words" spellcheck="false" />
+        <input type="hidden" name="lastname" id="lastname" />
         <button type="submit">Find my invitation &rarr;</button>
       </form>
 
       <div class="err" id="err"></div>
-      <p class="hint">Enter your e-mail (the one we have on file).<br>
-        Different email, or can&rsquo;t get in? Text us and we&rsquo;ll sort it.</p>
+      <p class="hint">Enter your name as it&rsquo;s on your invitation.<br>
+        Can&rsquo;t get in? Text us and we&rsquo;ll sort it.</p>
       <!-- No "have a look around first" link: with the whole site private there
            is nowhere for it to go. The .skip / .gate-foot styles below are left
            in place deliberately — this has been on and off twice now, so
@@ -147,15 +155,33 @@
     if (f) f.action = '/api/login?next=' + encodeURIComponent(want);
   })();
 
+  // Join first + last into the one field login.js reads.
+  (function () {
+    var f = document.getElementById('gateform');
+    if (!f) return;
+    f.addEventListener('submit', function (ev) {
+      var a = document.getElementById('first').value.trim();
+      var b = document.getElementById('last').value.trim();
+      if (!a || !b) {
+        ev.preventDefault();
+        var box = document.getElementById('err');
+        box.textContent = "we need your first and last name ♡";
+        box.classList.add('show');
+        (a ? document.getElementById('last') : document.getElementById('first')).focus();
+        return;
+      }
+      document.getElementById('lastname').value = a + ' ' + b;
+    });
+  })();
   // Read once, up here: the first-name block below needs it, and `var` would
   // otherwise hoist the name but not the value.
   var e = new URLSearchParams(location.search).get('e');
 
   var MSG = {
-    pass: "we can't find that one — try the email we sent this to ♡",
-    name: "we just need your email ♡",
-    email: "the site opens with your email now — the address we sent this to ♡",
-    list: "we can't find that email — it may be a different one to the address we have. text us and we'll add it ♡"
+    pass: "we can't find that name — try it as it's written on your invitation ♡",
+    name: "we need your first and last name ♡",
+    email: "we need your first and last name ♡",
+    list: "we can't find that name — try it as it's written on your invitation, or text us and we'll sort it ♡"
   };
 
   /* ── a surname shared by several guests ─────────────────────────────────
@@ -209,7 +235,7 @@
     var box = document.getElementById('err');
     box.textContent = MSG[e] || MSG.pass;
     box.classList.add('show');
-    var f = document.getElementById('lastname');
+    var f = document.getElementById('first');
     if (f) f.focus();
   }
 </script>

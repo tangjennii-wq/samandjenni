@@ -121,9 +121,9 @@ export default async function handler(req, res) {
     const body = req.body || {};
     if (typeof body === 'string') {
       const p = new URLSearchParams(body);
-      lastname = p.get('lastname') || '';
+      lastname = p.get('lastname') || [p.get('first'), p.get('last')].filter(Boolean).join(' ');
     } else {
-      lastname = body.lastname || '';
+      lastname = body.lastname || [body.first, body.last].filter(Boolean).join(' ');
     }
   }
 
@@ -158,13 +158,23 @@ export default async function handler(req, res) {
      from the database; those keys still exist and still carry their tiers, so
      this is a one-word revert. Eight households have no email on file and
      cannot sign in while this is true -- they text us and we add one. */
-  const EMAIL_ONLY = true;
+  /* Dec 2026: back to names. The invitation carries a QR code that opens the
+     site, and guests sign in with their first and last name. Every household
+     has full-name keys in wedding_guest_names and no name is shared between
+     households, so a full name lands on exactly one invitation. Bare surnames
+     are refused below rather than looked up. Email still works if typed. */
+  const EMAIL_ONLY = false;
   if (EMAIL_ONLY && !email) {
     res.writeHead(302, { Location: '/gate?e=email' });
     return res.end();
   }
 
   const key = email ? email.replace(/[.,;]+$/, '') : asName(ln);
+  // A name needs a first AND a last. A lone surname is guessable and shared.
+  if (!email && key && !key.includes(' ')) {
+    res.writeHead(302, { Location: '/gate?e=name' });
+    return res.end();
+  }
   if (!key) {
     res.writeHead(302, { Location: '/gate?e=name' });
     return res.end();
@@ -174,7 +184,10 @@ export default async function handler(req, res) {
   // types a full name we only hold a surname for still gets in.
   let { allowed, tier, ambiguous, degraded } = await lookUp(key);
   let matched = key;
-  if (!allowed && !email && key.includes(' ')) {
+  // Surname fallback off: with first + last required, falling back to the
+  // surname alone would let "Anyone Tang" in. Flip to true to restore it.
+  const SURNAME_FALLBACK = false;
+  if (SURNAME_FALLBACK && !allowed && !email && key.includes(' ')) {
     // apostrophes are stripped from stored surnames ("obrien", not "o'brien"),
     // so strip them here too or O'Brien never matches the fallback
     const surname = key.split(' ').pop().replace(/'/g, '');
