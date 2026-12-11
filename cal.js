@@ -12,10 +12,12 @@
      of the site hides that event from them; this quietly handed it over. */
   function tier(){
     var raw = document.documentElement.getAttribute('data-tier') || '';
-    return /^[0-5]$/.test(raw) ? parseInt(raw, 10) : 0;
+    return /^[0-6]$/.test(raw) ? parseInt(raw, 10) : 0;
   }
   // Tier 5 is at the Friday welcome party too, but is not in the 1-3 range.
   var seesFriday = [1, 2, 3, 5].indexOf(tier()) > -1;
+  // Tier 6 is at Chinese Tuxedo on Friday too, for the rehearsal dinner only.
+  var rehearsalOnly = tier() === 6;
 
   /* The block of days to reserve. This is the WEDDING WEEKEND -- Friday and
      Saturday -- not the full invitation schedule, matching the crest date line.
@@ -24,14 +26,15 @@
      what "the weekend" means here, and both venues are still TBD so there is
      nothing to put in a calendar entry for them yet.
      Google's end date is exclusive, hence the day after the last day. */
-  var SPAN = seesFriday ? '20270319/20270321'    // Fri 3.19 + Sat 3.20
+  var SPAN = (seesFriday || rehearsalOnly) ? '20270319/20270321'    // Fri 3.19 + Sat 3.20
                         : '20270320/20270321';   // Sat 3.20 only
 
   var GCAL = 'https://www.google.com/calendar/render?action=TEMPLATE' +
     '&text=Sam%20%2B%20Jenni%20%C2%B7%20Wedding%20Weekend' +
     '&dates=' + SPAN +
     '&details=' + encodeURIComponent(
-      (seesFriday ? 'Friday 3.19 \u2014 Welcome party at Chinese Tuxedo\n' : '') +
+      (seesFriday ? 'Friday 3.19 \u2014 Welcome party at Chinese Tuxedo\n'
+       : rehearsalOnly ? 'Friday 3.19 \u2014 Rehearsal dinner at Chinese Tuxedo\n' : '') +
       'Saturday 3.20 \u2014 Wedding at The Pierre\n\nhttps://samandjenni.com') +
     '&location=New%20York%2C%20NY';
 

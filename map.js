@@ -351,7 +351,7 @@
     // called "Wedding & welcome". The pin was already gated; the legend was
     // not, which advertised an event they aren't invited to.
     var N_VENUE = swatch(CAT.venue.color) +
-      (seesWelcome() ? CAT.venue.label : 'The wedding');
+      (seesWelcome() ? CAT.venue.label : seesVenueFri() ? 'Wedding &amp; rehearsal' : 'The wedding');
     var N_HOTEL = swatch(CAT.hotel.color) + CAT.hotel.label;
     var N_STAY  = swatch(CAT.stay.color)  + CAT.stay.label;
     var N_PLACE = '<i class="lgd lgd-split"></i>Eat &amp; do';
@@ -545,19 +545,22 @@
     var raw = document.documentElement.getAttribute('data-tier') || '';
     // 4, not 3. Once tier 4 existed, 3 stopped being the least permissive tier,
     // and an unrecognised value was quietly being shown the Friday venue.
-    return /^[0-5]$/.test(raw) ? parseInt(raw, 10) : 4;
+    return /^[0-6]$/.test(raw) ? parseInt(raw, 10) : 4;
   }
   // The Friday welcome party is tiers 1–3, matching personalize.js and the
   // event cards. Tier 4 is Saturday only.
   function seesWelcome(){ return [1, 2, 3, 5].indexOf(sjTier()) > -1; }
+  // The Chinese Tuxedo pin: welcome-party guests, plus tier 6 for the rehearsal.
+  function seesVenueFri(){ return seesWelcome() || sjTier() === 6; }
 
   var markerIndex = {};
 
   function drawPins(groups){
     var tier = sjTier();
-    var seesFriday = seesWelcome();
+    var seesFriday = seesVenueFri();
     PLACES.forEach(function(p){
       if (p.ev === 'friday' && !seesFriday) return;
+      var note = (p.ev === 'friday' && !seesWelcome()) ? 'Friday \u00b7 the rehearsal dinner' : p.note;
       var color = (CAT[p.cat]||CAT.do).color;
       var group = groups[p.cat];
       if (group === null) return;            // this map doesn't show that category
@@ -576,7 +579,7 @@
       var body = '<div class="sjmap-pop">' +
         (p.img ? '<img class="pop-shot" src="'+p.img+'" alt="" loading="lazy" ' +
                  'onerror="this.remove()">' : '') + title +
-        (p.note ? '<span class="pop-note">'+p.note+'</span>' : '') + '</div>';
+        (note ? '<span class="pop-note">'+note+'</span>' : '') + '</div>';
       m.bindPopup(body);
       markerIndex[p.n] = { marker: m, place: p };
     });

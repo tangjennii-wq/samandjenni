@@ -1488,7 +1488,7 @@ html.sj-veil .sjsheet{z-index:2800}</style>
     })();
   </script>
 
-  <script src="personalize.js?v=20260902a" defer></script>
+  <script src="personalize.js?v=20261211a" defer></script>
   <script>
   /* The line under the film: which events this guest is actually asked to.
 
@@ -1511,8 +1511,9 @@ html.sj-veil .sjsheet{z-index:2800}</style>
     if (!el) return;
 
     var raw = (document.documentElement.getAttribute('data-tier') || '').trim();
-    var tier = /^[0-5]$/.test(raw) ? parseInt(raw, 10) : 4;
+    var tier = /^[0-6]$/.test(raw) ? parseInt(raw, 10) : 4;
     var seesFriday = [1, 2, 3, 5].indexOf(tier) > -1;
+    var rehearsalOnly = tier === 6;   // Friday for tier 6 is the rehearsal, not the party
 
     function line(text) {
       var span = document.createElement('span');
@@ -1533,17 +1534,18 @@ html.sj-veil .sjsheet{z-index:2800}</style>
        tier-checked API, which is logged in open-questions.md. */
     var V = ['chinese', 'tuxedo'].join(' ');
     if (seesFriday) el.appendChild(line('friday 3.19.27 \u00b7 welcome party at ' + V));
+    else if (rehearsalOnly) el.appendChild(line('friday 3.19.27 \u00b7 rehearsal dinner at ' + V));
     el.appendChild(line('saturday 3.20.27 \u00b7 wedding at the pierre'));
     el.hidden = false;
   });
   </script>
   <script src="mobilenav.js?v=20260830l" defer></script>
   <script src="account.js?v=20260909a" defer></script>
-  <script src="cal.js?v=20260830b" defer></script>
+  <script src="cal.js?v=20261211a" defer></script>
   <script src="upload.js?v=20260831c" defer></script>
   <script src="drawer.js?v=20260831a" defer></script>
   <script src="outab.js?v=20260805a" defer></script>
-  <script src="rsvpform.js?v=20260909a" defer></script>
+  <script src="rsvpform.js?v=20261211a" defer></script>
   <script src="notes.js?v=20260830c" defer></script>
 </body>
 </html>
