@@ -318,10 +318,10 @@
     var nId = p + 'GN' + i, eId = p + 'GE' + i, dId = p + 'GD' + i;
     return '<div class="guest-row" data-guest="' + i + '">' +
       '<div class="guest-fields">' +
-        '<div class="note-field">' + lab('Name') +
+        '<div class="note-field">' + lab(i === 0 ? 'Name' : 'Guest name') +
           '<input id="' + nId + '" class="note-f gname" type="text" ' + A(whose + ' name') +
             'placeholder="" value="' + vName.replace(/"/g,'&quot;') + '"></div>' +
-        '<div class="note-field">' + lab('Email') +
+        '<div class="note-field">' + lab(i === 0 ? 'Email' : 'Guest email') +
           '<input id="' + eId + '" class="note-f gemail" type="email" ' + A(whose + ' email') +
             'placeholder="" value="' +
             vEmail.replace(/"/g,'&quot;') + '"></div>' +
@@ -406,17 +406,16 @@
      any more — this button carries data-note-open, which notes.js already
      listens for on document, and SJSheet replaces whatever sheet is live. So the
      hand-off costs one attribute rather than a second copy of the form. */
-  function thanksHTML(calHtml){
+  function thanksHTML(calHtml, coming){
     return '' +
       '<div class="note-thanks">' +
-        '<div class="thanks-step">Step 1 of 3</div>' +
         '<div class="note-h">Thank you \u2661</div>' +
-        '<p class="note-sub">your reply is in \u2014 we can\u2019t wait.</p>' +
+        '<p class="note-sub">your reply is in \u2014 ' + (coming === false ? 'we\u2019ll miss you.' : 'we can\u2019t wait.') + '</p>' +
         calHtml +
         // Was two sentences of explanation above a full-width red slab. The
         // button says what it does, so the paragraph only has to say how long
         // it takes \u2014 and the pill is the same size as every other pill.
-        '<p class="thanks-ask">Two quick things while you\u2019re here.</p>' +
+        '<p class="thanks-ask">One quick thing while you\u2019re here.</p>' +
         '<div class="note-row3">' +
           '<button class="note-btn" type="button" data-note-open>Leave a note \u2192</button>' +
         '</div>' +
@@ -436,6 +435,7 @@
     // answers it already.
     var bringing = (prev && prev.guests) ? (prev.guests.length > 1 ? 'yes' : 'no') : '';
     var step = 1;
+    var formShown = false;   // first paint must not scroll the page
     var uploader = null;
     var card = root.querySelector('.note-card') || root;
 
@@ -589,7 +589,7 @@
       });
 
       var STEP_NAMES = ['', 'you', 'your guest', 'events'];
-      function go(n){
+      function go(n, quiet){
         saveGuestFields();
         step = n;
         clearErr();
@@ -598,8 +598,8 @@
         });
         var prog = root.querySelector('[data-prog]');
         if (prog) prog.textContent = 'step ' + n + ' of 3 \u00b7 ' + STEP_NAMES[n];
-        var top = root.querySelector('.rsvp-head') || card;
-        if (top.scrollIntoView) {
+        var top = card;
+        if (!quiet && top.scrollIntoView) {
           try { top.scrollIntoView({ behavior:'smooth', block:'start' }); } catch(e){}
         }
       }
@@ -621,6 +621,11 @@
           if (bringing === 'yes') {
             var r2 = root.querySelector('.guest-row[data-guest="1"] .gname');
             if (!r2 || !r2.value.trim()) { showErr('What\u2019s your guest\u2019s name?'); return false; }
+            var e2 = root.querySelector('.guest-row[data-guest="1"] .gemail');
+            var v2 = e2 ? e2.value.trim() : '';
+            if (v2 && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v2)) {
+              showErr('That guest email doesn\u2019t look right \u2014 fix it or leave it blank.'); return false;
+            }
           }
         }
         return true;
@@ -631,7 +636,8 @@
       root.querySelectorAll('[data-back]').forEach(function(b){
         b.addEventListener('click', function(){ go(step - 1); });
       });
-      go(1);
+      go(1, !formShown);
+      formShown = true;
 
       root.querySelectorAll('.yn:not(.p1)').forEach(function(b){
         if (answers[b.dataset.k] === b.dataset.v) b.classList.add('on');
@@ -642,6 +648,7 @@
           b.classList.add('on');
           var row = b.closest('.rsvp-ev');
           if (row) row.classList.remove('miss');
+          if (!EVENTS.some(function(e){ return !answers[e.k]; })) clearErr();
           saveDraft();
         });
       });
@@ -731,15 +738,12 @@
         });
       });
 
-      if (card.scrollIntoView) {
-        try { card.scrollIntoView({ behavior:'smooth', block:'start' }); }
-        catch(e){ card.scrollIntoView(true); }
-      }
     }
 
     /* ── the thank-you ───────────────────────────────────────────── */
     function renderThanks(){
-      card.innerHTML = thanksHTML(calBlock());
+      var anyYes = EVENTS.some(function(e){ return answers[e.k] === 'yes' || answers[e.k] === 'maybe'; });
+      card.innerHTML = thanksHTML(calBlock(), anyYes);
 
       // No inline note form to wire any more — the button above opens the
       // note sheet, which notes.js owns.
@@ -751,7 +755,7 @@
       /* On the RSVP page itself (no onSent) "done" means on to the home page:
          sign-in lands new guests here first, so this is how they reach the
          site. In the sheet it closes the sheet, as before. */
-      if (skip && !onSent) skip.textContent = 'all done \u2014 take me to the site \u2192';
+      if (skip && !onSent) skip.textContent = 'all done \u2014 to the site \u2192';
       if (skip) skip.addEventListener('click', onSent || function(){
         location.href = '/';
       });

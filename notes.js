@@ -91,7 +91,10 @@
     Object.keys(cache).forEach(function(k){
       var n = g(k); if(!n) return;
       n.value = cache[k] || '';
-      n.addEventListener('input', function(){ cache[k] = n.value; });
+      n.addEventListener('input', function(){
+        cache[k] = n.value;
+        var er = root.querySelector('.form-err'); if (er) er.remove();
+      });
     });
     root.querySelector('[data-send]').addEventListener('click', function () {
       var btn = this;
@@ -126,7 +129,6 @@
       Object.keys(cache).forEach(function(k){ cache[k] = ''; });
       var card = root.querySelector('.note-card') || root;
       card.innerHTML = '<div class="note-thanks">' +
-        '<div class="thanks-step">Step 2 of 3</div>' +
         '<div class="note-h">Thank you \u2661</div>' +
         '<p class="note-sub">we\u2019ve got it \u2014 see you in New York.</p>' +
         // Last step: confirm where the paper invitation should go. That is the

@@ -4140,3 +4140,30 @@ html, body{ overscroll-behavior-y:none; }
 /* The calendar button lives in .cal-end now, not the nav; the phone rule that
    hid it from the nav was leaving an empty strip at the foot of every page. */
 @media (max-width:760px){ .cal-end .nav-cal{ display:inline-flex !important; } }
+
+/* ---- UX pass, Dec 2026 --------------------------------------------------- */
+/* Chosen "Maybe" drew its label and its "?" on top of each other. */
+.rsvp-list .yn.maybe.on{ color:transparent; }
+.plusone .yn.maybe.on{ color:#B4711A; }
+/* Hover colours stuck after a tap on touch screens, so the main button
+   changed colour exactly when an error appeared. Hover only where it exists. */
+@media (hover:none){
+  .note-btn:hover{ background:var(--gold); color:var(--dark); border-color:var(--dark); }
+  .sjsheet .rsvp-send:hover, .sjsheet .note-btn:hover{ background:var(--red); color:#fff; }
+}
+/* Thank-you on the RSVP page: centred buttons that don't wrap. */
+#sjrsvp .note-thanks .note-row3{ display:flex; justify-content:center; }
+#sjrsvp .note-thanks .note-btn{ width:auto; white-space:nowrap; padding-left:28px; padding-right:28px; }
+.thanks-skip, .rsvp-edit-link{ padding-top:12px; padding-bottom:12px; }
+.rsvp-by{ text-align:center; }
+#sjrsvp .note-card{ scroll-margin-top:84px; }
+/* Sheet top bar: scrolled content no longer shows through under the X. */
+.sjsheet-top{ background:inherit; padding-bottom:14px; z-index:1; }
+/* RSVP page on phones: event name on top, answers in a full-width row. */
+@media (max-width:480px){
+  #sjrsvp .note-card{ padding-left:14px; padding-right:14px; }
+  #sjrsvp .rsvp-list .rsvp-ev{ grid-template-columns:1fr; gap:8px; }
+  #sjrsvp .rsvp-list .rsvp-yn{ display:flex; gap:8px; }
+  #sjrsvp .rsvp-list .yn{ flex:1; min-height:44px; }
+}
+@media (max-width:760px){ .sjsheet .rsvp-list .yn{ min-width:44px; min-height:44px; } }

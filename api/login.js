@@ -215,7 +215,7 @@ export default async function handler(req, res) {
     }
   }
   if (!allowed) {
-    res.writeHead(302, { Location: gate('e=list') });
+    res.writeHead(302, { Location: gate(email ? 'e=nomail' : 'e=list') });
     return res.end();
   }
 
