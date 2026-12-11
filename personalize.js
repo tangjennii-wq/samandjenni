@@ -146,6 +146,14 @@ window.SJ_FEATURES = { overUnder: false };
     if (sees[ev] === false) el.remove();
   });
 
+  // The rehearsal card's note ends "before the welcome party". A guest at the
+  // rehearsal but not the party (tier 6) shouldn't be told about it.
+  if (sees.rehearsal && !sees.friday) {
+    document.querySelectorAll('[data-event="rehearsal"] .enote').forEach(function (n) {
+      n.innerHTML = n.innerHTML.replace(/\s*(&mdash;|\u2014)\s*before the welcome party\.?/i, '.');
+    });
+  }
+
   // Not signed in: the Saturday card stays, but the exact time, the street
   // address and the add-to-calendar link come off it. "The Pierre, New York" is
   // already on the home page — the logistics are what's worth holding back.

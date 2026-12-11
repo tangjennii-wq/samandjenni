@@ -116,6 +116,13 @@ export default async function handler(req, res) {
     return res.end();
   }
 
+  // Every bounce back to the gate keeps ?next=, so a typo doesn't cost the
+  // guest the page they were heading for. Allow-listed, as below.
+  const NEXT_OK = new Set(['weekend','recommendations','travel','faq','rsvp','over-under','stay']);
+  const nm = (req.url || '').match(/[?&]next=([^&]*)/);
+  const nwant = nm ? decodeURIComponent(nm[1]).replace(/\.html$/, '') : '';
+  const gate = (q) => '/gate?' + q + (NEXT_OK.has(nwant) ? '&next=' + nwant : '');
+
   let lastname = '';
   if (req.method === 'POST') {
     const body = req.body || {};
@@ -130,7 +137,7 @@ export default async function handler(req, res) {
   const ln = String(lastname).trim().toLowerCase();
 
   if (!ln) {
-    res.writeHead(302, { Location: '/gate?e=name' });
+    res.writeHead(302, { Location: gate('e=name') });
     return res.end();
   }
 
@@ -165,18 +172,18 @@ export default async function handler(req, res) {
      are refused below rather than looked up. Email still works if typed. */
   const EMAIL_ONLY = false;
   if (EMAIL_ONLY && !email) {
-    res.writeHead(302, { Location: '/gate?e=email' });
+    res.writeHead(302, { Location: gate('e=email') });
     return res.end();
   }
 
   const key = email ? email.replace(/[.,;]+$/, '') : asName(ln);
   // A name needs a first AND a last. A lone surname is guessable and shared.
   if (!email && key && !key.includes(' ')) {
-    res.writeHead(302, { Location: '/gate?e=name' });
+    res.writeHead(302, { Location: gate('e=name') });
     return res.end();
   }
   if (!key) {
-    res.writeHead(302, { Location: '/gate?e=name' });
+    res.writeHead(302, { Location: gate('e=name') });
     return res.end();
   }
 
@@ -199,8 +206,16 @@ export default async function handler(req, res) {
       ambiguous = false;
     }
   }
+  // "Tang Alan" / "Tang, Alan": two words the wrong way round.
+  if (!allowed && !email && key.split(' ').length === 2) {
+    const flipped = key.split(' ').reverse().join(' ');
+    const alt = await lookUp(flipped);
+    if (alt.allowed && !alt.degraded) {
+      allowed = true; tier = alt.tier; ambiguous = alt.ambiguous; degraded = false; matched = flipped;
+    }
+  }
   if (!allowed) {
-    res.writeHead(302, { Location: '/gate?e=list' });
+    res.writeHead(302, { Location: gate('e=list') });
     return res.end();
   }
 
@@ -220,7 +235,7 @@ export default async function handler(req, res) {
   const retried = /[?&]retry=1/.test(req.url || '');
   if (ambiguous && !email && !key.includes(' ') && !retried) {
     const safe = /^[a-z' ]{1,40}$/.test(key) ? encodeURIComponent(key) : '';
-    res.writeHead(302, { Location: '/gate?e=first' + (safe ? '&s=' + safe : '') });
+    res.writeHead(302, { Location: gate('e=first' + (safe ? '&s=' + safe : '')) });
     return res.end();
   }
 

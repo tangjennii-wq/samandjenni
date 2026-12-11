@@ -164,11 +164,12 @@
        user's thumb. We wait for the keyboard animation to finish, then
        scroll the input into view inside the sheet's own scroll container
        instead of letting the browser fight the fixed positioning. */
-    var _focusTimer = 0;
+    var _focusTimer = 0, _blurTimer = 0;
     el.addEventListener('focusin', function(e){
       var t = e.target;
       if (t.tagName !== 'INPUT' && t.tagName !== 'TEXTAREA' && t.tagName !== 'SELECT') return;
       _inputFocused = true;
+      clearTimeout(_blurTimer);
       el.classList.add('sjsheet--kb');
       clearTimeout(_focusTimer);
       _focusTimer = setTimeout(function(){
@@ -187,9 +188,17 @@
     });
     el.addEventListener('focusout', function(){
       _inputFocused = false;
-      el.classList.remove('sjsheet--kb');
       clearTimeout(_focusTimer);
-      setTimeout(sizeToViewport, 300);
+      /* Not straight away. Blur fires as a button is PRESSED, and dropping
+         sjsheet--kb there reflows the sheet before the press is released --
+         so the tap on Next / Send landed on whatever had slid under the
+         finger and did nothing; it took a second tap. Waiting lets the click
+         land first. Moving to another field cancels this (focusin above). */
+      clearTimeout(_blurTimer);
+      _blurTimer = setTimeout(function(){
+        el.classList.remove('sjsheet--kb');
+        sizeToViewport();
+      }, 350);
     });
 
     var scrollY = window.scrollY || window.pageYOffset || 0;

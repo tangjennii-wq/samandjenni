@@ -157,6 +157,9 @@
     if (!f) return;
     f.addEventListener('submit', function (ev) {
       var v = document.getElementById('lastname').value.trim();
+      // Remembered for this tab only, so a "can't find that" comes back with
+      // the name still in the field to correct rather than retype.
+      try { sessionStorage.setItem('sj-gate-typed', v); } catch (e2) {}
       if (v.indexOf('@') > -1 || /\S\s+\S/.test(v)) return;
       ev.preventDefault();
       var box = document.getElementById('err');
@@ -228,7 +231,10 @@
     box.textContent = MSG[e] || MSG.pass;
     box.classList.add('show');
     var f = document.getElementById('lastname');
-    if (f) f.focus();
+    if (f) {
+      try { if (!f.value) f.value = sessionStorage.getItem('sj-gate-typed') || ''; } catch (e3) {}
+      f.focus();
+    }
   }
 </script>
 </body>

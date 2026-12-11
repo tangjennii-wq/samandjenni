@@ -96,6 +96,17 @@
     root.querySelector('[data-send]').addEventListener('click', function () {
       var btn = this;
       var val = function(k){ var el = g(k); return el ? el.value.trim() : ''; };
+      // An entirely blank note used to send and be thanked for.
+      if (!val('Mem') && !val('WordS') && !val('WordJ') && !val('Song') && !(up && up.getPath())) {
+        var first = g('Mem'); if (first) first.focus();
+        var old = root.querySelector('.form-err'); if (old) old.remove();
+        var msg = document.createElement('p');
+        msg.className = 'form-err'; msg.setAttribute('role', 'alert');
+        msg.textContent = 'Write us something first \u2014 a memory, a word, a song or a photo.';
+        btn.parentNode.insertBefore(msg, btn);
+        return;
+      }
+      var stale = root.querySelector('.form-err'); if (stale) stale.remove();
       var saving = (window.SJUpload && window.SJUpload.save)
         ? window.SJUpload.save('wedding_notes', {
             guest_key: window.SJUpload.guestKey(),

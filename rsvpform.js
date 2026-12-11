@@ -162,6 +162,16 @@
        nothing. Ten households have both people on file; the rest get an empty
        second row exactly as before. Prefilled, not required: whoever is coming
        gets named, and anyone coming alone clears it. */
+    /* ...unless the "partner" is the guest themselves. A second address on
+       file for one person comes back as their own partner ("Dr. Andrew Lee"
+       twice), which prefilled the +1 row with the guest's own name and their
+       other email. Compared with titles stripped; a match drops both. */
+    var bare = function(x){ return String(x || '').toLowerCase()
+      .replace(/\b(dr|mr|mrs|ms|prof|rev)\.?\s+/g, '').replace(/[^a-z]+/g, ''); };
+    if (pr.partner_name && (bare(pr.partner_name) === bare(pr.person_name) ||
+                            bare(pr.partner_name) === bare(who))) {
+      pr = Object.assign({}, pr, { partner_name: '', partner_email: '' });
+    }
     if (pr.partner_name  && !PRE.partnerName)  { PRE.partnerName  = pr.partner_name;  moved = true; }
     if (pr.partner_email && !PRE.partnerEmail) { PRE.partnerEmail = pr.partner_email; moved = true; }
     return moved;
@@ -267,11 +277,11 @@
     { k:'thursday',  name:'welcome hang',     when:'Thu Mar 18', where:'TBD',            show: seesEv([1, 5]),
       cal:'20270318/20270319', at:'New York, NY' },
     { k:'rehearsal', name:'rehearsal dinner', when:'Fri Mar 19', where:'Chinese Tuxedo', url:CT,  show: seesEv([1, 2, 6]),
-      cal:'20270319T220000Z/20270320T000000Z', at:CT_ADDR },
+      cal:'20270319T223000Z/20270320T003000Z', at:CT_ADDR },
     { k:'friday',    name:'welcome party',    when:'Fri Mar 19', where:'Chinese Tuxedo', url:CT,  show: seesEv([1, 2, 3, 5]),
-      cal:'20270320T000000Z/20270320T040000Z', at:CT_ADDR },
+      cal:'20270320T003000Z/20270320T030000Z', at:CT_ADDR },
     { k:'saturday',  name:'The Wedding',      when:'Sat Mar 20', where:'The Pierre',     url:PIE, show: true,
-      cal:'20270320T210000Z/20270321T034500Z', at:PIE_ADDR },
+      cal:'20270320T220000Z/20270321T034500Z', at:PIE_ADDR },
     { k:'sunday',    name:'farewell brunch',  when:'Sun Mar 21', where:'TBD',            show: seesEv([1, 5, 6]),
       cal:'20270321/20270322', at:'New York, NY' }
   ].filter(function(e){ return e.show; });
