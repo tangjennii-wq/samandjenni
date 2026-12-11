@@ -4134,3 +4134,6 @@ html, body{ overscroll-behavior-y:none; }
 .rsvp-bring-q .yn{ min-width:84px; }
 .rsvp-guests--plus:empty{ display:none; }
 .rsvp-bring-q .yn.on{ background:var(--red); border-color:var(--red); color:#fff; }
+/* welcome-back prompt for guests who already replied */
+.rsvp-revisit .note-row3{ display:flex; justify-content:center; }
+.rsvp-revisit .note-btn{ width:auto; white-space:nowrap; padding-left:28px; padding-right:28px; }

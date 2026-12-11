@@ -272,10 +272,22 @@ export default async function handler(req, res) {
      to the home page: never trap a guest on a form because a check blipped.
      The details panel is skipped on this path -- the RSVP's own thank-you
      chain leads to it, and two sheets at once is a wall. */
+  /* A household that HAS replied is asked once, on its first sign-in after
+     replying, whether anything has changed (/rsvp.html?revisit=1 shows
+     "change my RSVP" / "no changes"). sj_asked remembers that this guest was
+     asked on this device, so later sign-ins go straight to the home page. */
   let toRsvp = false;
+  let asked = null;
   if (next === '/') {
-    try { toRsvp = (await rpc('household_rsvped', matched)) === false; } catch (e) {}
-    if (toRsvp) next = '/rsvp.html';
+    let replied = null;
+    try { replied = await rpc('household_rsvped', matched); } catch (e) {}
+    if (replied === false) { toRsvp = true; next = '/rsvp.html'; }
+    else if (replied === true) {
+      const had = ((req.headers && req.headers.cookie) || '').match(/(?:^|;\s*)sj_asked=([^;]*)/);
+      if (!had || decodeURIComponent(had[1]) !== matched) {
+        toRsvp = true; next = '/rsvp.html?revisit=1'; asked = matched;
+      }
+    }
   }
 
   if (!toRsvp) try {
@@ -283,6 +295,10 @@ export default async function handler(req, res) {
     if (detailed !== true) next += (next.includes('?') ? '&' : '?') + 'details=1';
   } catch (e) { /* leave it to the client */ }
 
+  if (asked) {
+    res.setHeader('Set-Cookie', [].concat(res.getHeader('Set-Cookie') || [],
+      `sj_asked=${encodeURIComponent(asked)}; Path=/; Max-Age=${maxAge}; SameSite=Lax; Secure`));
+  }
   res.writeHead(302, { Location: next });
   return res.end();
 }

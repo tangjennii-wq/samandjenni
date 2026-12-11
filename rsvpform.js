@@ -372,7 +372,7 @@
             '<div class="rsvp-evname"><b>Bringing a guest?</b></div>' +
             '<div class="rsvp-yn">' +
               '<button type="button" class="yn p1 yes" data-bring="yes">Yes</button>' +
-              '<button type="button" class="yn p1 no" data-bring="no">Just me</button>' +
+              '<button type="button" class="yn p1 no" data-bring="no">No</button>' +
             '</div></div>' +
           '<div class="rsvp-guests rsvp-guests--plus" data-guests-plus></div>' +
           '<input id="' + p + 'Count" type="hidden" value="1">' +
@@ -754,7 +754,44 @@
     var alreadyDone = false;
     try { alreadyDone = localStorage.getItem(DONE_KEY) === '1'; } catch(e){}
 
-    if (alreadyDone && prev) {
+    /* Welcome back. login.js sends a household that has already replied here
+       with ?revisit=1, once per device, to ask whether anything has changed.
+       Yes opens the form (filled in if the reply was made on this device);
+       no goes on to the home page. The flag is stripped from the address so a
+       refresh or a shared link does not ask again. */
+    var revisit = !onSent && /[?&]revisit=1\b/.test(location.search);
+    if (revisit) {
+      try {
+        history.replaceState(null, '', location.pathname +
+          location.search.replace(/([?&])revisit=1&?/, '$1').replace(/[?&]$/, '') + location.hash);
+      } catch(e){}
+    }
+
+    function startForm(){
+      var draft = loadDraft();
+      if (draft) {
+        if (draft.guests && draft.guests.length) guestData = draft.guests;
+        if (draft.events) answers = Object.assign(answers, draft.events);
+        if (draft.bringing === 'yes' || draft.bringing === 'no') bringing = draft.bringing;
+      }
+      renderForm();
+      loadProfile(root);
+      fillBlanks(root);
+    }
+
+    if (revisit) {
+      card.innerHTML =
+        '<div class="note-thanks rsvp-revisit">' +
+          '<div class="note-h">Welcome back \u2661</div>' +
+          '<p class="note-sub">we already have your RSVP. Has anything changed?</p>' +
+          '<div class="note-row3">' +
+            '<button class="note-btn" type="button" data-revisit-edit>Change my RSVP</button>' +
+          '</div>' +
+          '<button class="thanks-skip" type="button" data-revisit-home>no changes \u2014 take me to the site \u2192</button>' +
+        '</div>';
+      root.querySelector('[data-revisit-edit]').addEventListener('click', startForm);
+      root.querySelector('[data-revisit-home]').addEventListener('click', function(){ location.href = '/'; });
+    } else if (alreadyDone && prev) {
       renderThanks();
     } else {
       // Pick up anything typed before the drawer was closed. Seeding guestData
