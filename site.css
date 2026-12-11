@@ -4124,3 +4124,13 @@ html, body{ overscroll-behavior-y:none; }
 
 /* The sheet itself must not clip its scrolling child. */
 .sjsheet--kb .sjsheet-body{ overflow-y:auto; -webkit-overflow-scrolling:touch; }
+
+/* ---- RSVP in three steps (Dec 2026): you -> your guest -> events ---------- */
+.rsvp-prog{ margin:0 0 12px; font-size:10px; font-weight:800; letter-spacing:.2em;
+  text-transform:uppercase; color:var(--red); }
+.rsvp-step[hidden]{ display:none !important; }
+.rsvp-step .rsvp-nav .rsvp-send{ flex:1; margin-top:0; }
+.rsvp-bring-q{ margin-bottom:10px; }
+.rsvp-bring-q .yn{ min-width:84px; }
+.rsvp-guests--plus:empty{ display:none; }
+.rsvp-bring-q .yn.on{ background:var(--red); border-color:var(--red); color:#fff; }
