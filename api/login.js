@@ -265,7 +265,20 @@ export default async function handler(req, res) {
      We are already talking to Supabase on this request, so one more call costs
      nothing and lets the client open the panel on the very first frame.
      Failure is silent: no flag, and account.js falls back to its own lookup. */
-  try {
+  /* RSVP first. Signing in with nowhere particular to go lands on the RSVP
+     until someone in the household has replied (under any of its names or
+     emails -- household_rsvped answers a bare true/false); the thank-you
+     screen then sends them on to the home page. A lookup failure falls back
+     to the home page: never trap a guest on a form because a check blipped.
+     The details panel is skipped on this path -- the RSVP's own thank-you
+     chain leads to it, and two sheets at once is a wall. */
+  let toRsvp = false;
+  if (next === '/') {
+    try { toRsvp = (await rpc('household_rsvped', matched)) === false; } catch (e) {}
+    if (toRsvp) next = '/rsvp.html';
+  }
+
+  if (!toRsvp) try {
     const detailed = await rpc('guest_detailed', matched);
     if (detailed !== true) next += (next.includes('?') ? '&' : '?') + 'details=1';
   } catch (e) { /* leave it to the client */ }

@@ -738,10 +738,12 @@
          passed nothing, so this button was rendered and never bound — the same
          dead-control bug as the details panel's "skip for now". Fall back to
          simply hiding the thank-you block. */
+      /* On the RSVP page itself (no onSent) "done" means on to the home page:
+         sign-in lands new guests here first, so this is how they reach the
+         site. In the sheet it closes the sheet, as before. */
+      if (skip && !onSent) skip.textContent = 'all done \u2014 take me to the site \u2192';
       if (skip) skip.addEventListener('click', onSent || function(){
-        var card = skip.closest('.rsvp-thanks') || skip.parentNode;
-        if (card) card.hidden = true;
-        skip.hidden = true;
+        location.href = '/';
       });
 
       var editBtn = root.querySelector('[data-edit-rsvp]');

@@ -113,23 +113,18 @@
         <!-- The visible label said the same words as the button directly below
              it. Kept for screen readers only, since the field still needs a
              name — the placeholder alone isn't an accessible label. -->
-        <!-- First and last name, two fields. The QR code on the invitation
-             opens the site, and the guest list is keyed by full name, so this
-             is the whole sign-in. The two are joined into `lastname` (the
-             field name login.js has always read) by the script below; the
-             server also reads first/last directly, so it works without JS. -->
-        <label class="sr-only" for="first">First name</label>
-        <input id="first" name="first" type="text" autocomplete="given-name" autofocus
-               placeholder="first name" autocapitalize="words" spellcheck="false" />
-        <label class="sr-only" for="last">Last name</label>
-        <input id="last" name="last" type="text" autocomplete="family-name"
-               placeholder="last name" autocapitalize="words" spellcheck="false" />
-        <input type="hidden" name="lastname" id="lastname" />
+        <!-- One field: full name OR email. Names are the default (the QR code
+             on the invitation opens this page), and email is the way round a
+             nickname -- "Sam" when the list says "Samuel". login.js tells the
+             two apart by the @. -->
+        <label class="sr-only" for="lastname">Your full name or email</label>
+        <input id="lastname" name="lastname" type="text" autocomplete="name" autofocus
+               placeholder="full name or email" autocapitalize="off" spellcheck="false" />
         <button type="submit">Find my invitation &rarr;</button>
       </form>
 
       <div class="err" id="err"></div>
-      <p class="hint">Enter your name as it&rsquo;s on your invitation.<br>
+      <p class="hint">Enter your first and last name &mdash; or your email.<br>
         Can&rsquo;t get in? Text us and we&rsquo;ll sort it.</p>
       <!-- No "have a look around first" link: with the whole site private there
            is nowhere for it to go. The .skip / .gate-foot styles below are left
@@ -155,22 +150,19 @@
     if (f) f.action = '/api/login?next=' + encodeURIComponent(want);
   })();
 
-  // Join first + last into the one field login.js reads.
+  // A first name or a surname on its own is not enough; say so here rather
+  // than after a round trip. An email passes straight through.
   (function () {
     var f = document.getElementById('gateform');
     if (!f) return;
     f.addEventListener('submit', function (ev) {
-      var a = document.getElementById('first').value.trim();
-      var b = document.getElementById('last').value.trim();
-      if (!a || !b) {
-        ev.preventDefault();
-        var box = document.getElementById('err');
-        box.textContent = "we need your first and last name ♡";
-        box.classList.add('show');
-        (a ? document.getElementById('last') : document.getElementById('first')).focus();
-        return;
-      }
-      document.getElementById('lastname').value = a + ' ' + b;
+      var v = document.getElementById('lastname').value.trim();
+      if (v.indexOf('@') > -1 || /\S\s+\S/.test(v)) return;
+      ev.preventDefault();
+      var box = document.getElementById('err');
+      box.textContent = "we need your first and last name — or your email ♡";
+      box.classList.add('show');
+      document.getElementById('lastname').focus();
     });
   })();
   // Read once, up here: the first-name block below needs it, and `var` would
@@ -178,10 +170,10 @@
   var e = new URLSearchParams(location.search).get('e');
 
   var MSG = {
-    pass: "we can't find that name — try it as it's written on your invitation ♡",
-    name: "we need your first and last name ♡",
-    email: "we need your first and last name ♡",
-    list: "we can't find that name — try it as it's written on your invitation, or text us and we'll sort it ♡"
+    pass: "we can't find that one — try your email instead ♡",
+    name: "we need your first and last name — or your email ♡",
+    email: "we need your first and last name — or your email ♡",
+    list: "we can't find that one — if you go by a nickname, try your email instead. still stuck? text us ♡"
   };
 
   /* ── a surname shared by several guests ─────────────────────────────────
@@ -235,7 +227,7 @@
     var box = document.getElementById('err');
     box.textContent = MSG[e] || MSG.pass;
     box.classList.add('show');
-    var f = document.getElementById('first');
+    var f = document.getElementById('lastname');
     if (f) f.focus();
   }
 </script>
