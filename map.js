@@ -549,7 +549,7 @@
   }
   // The Friday welcome party is tiers 1–3, matching personalize.js and the
   // event cards. Tier 4 is Saturday only.
-  function seesWelcome(){ return [1, 2, 3, 5].indexOf(sjTier()) > -1; }
+  function seesWelcome(){ return [1, 2, 3, 5, 6].indexOf(sjTier()) > -1; }
   // The Chinese Tuxedo pin: welcome-party guests, plus tier 6 for the rehearsal.
   function seesVenueFri(){ return seesWelcome() || sjTier() === 6; }
 

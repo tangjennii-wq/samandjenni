@@ -15,9 +15,9 @@
     return /^[0-6]$/.test(raw) ? parseInt(raw, 10) : 0;
   }
   // Tier 5 is at the Friday welcome party too, but is not in the 1-3 range.
-  var seesFriday = [1, 2, 3, 5].indexOf(tier()) > -1;
+  var seesFriday = [1, 2, 3, 5, 6].indexOf(tier()) > -1;
   // Tier 6 is at Chinese Tuxedo on Friday too, for the rehearsal dinner only.
-  var rehearsalOnly = tier() === 6;
+  var rehearsalOnly = false;   // tier 6 now joins the welcome party too
 
   /* The block of days to reserve. This is the WEDDING WEEKEND -- Friday and
      Saturday -- not the full invitation schedule, matching the crest date line.
