@@ -4178,3 +4178,21 @@ html, body{ overscroll-behavior-y:none; }
 .sjsheet .note-thanks .note-row3 .note-btn,
 .note-thanks .note-row3 .note-btn{ margin:0; }
 .sjsheet .note-thanks .note-row3 .thanks-edit{ height:46px; min-height:0; align-self:center; }
+
+/* ---- RSVP page: one focused card ----------------------------------------
+   The page is where sign-in lands. The card was 820px wide with the red band
+   floating inside its padding and fields stretched edge to edge; it is now a
+   narrow column with the band flush to the card's top. */
+#rsvp #sjrsvp{ margin-top:8px; }
+#sjrsvp .note-card{ max-width:560px; padding:0 0 28px; border:1px solid rgba(13,9,5,.12);
+  box-shadow:0 10px 30px rgba(13,9,5,.06); }
+#sjrsvp .rsvp-head{ margin:0; padding:26px 20px 22px; }
+#sjrsvp .rsvp-body{ padding:22px 32px 0; }
+#sjrsvp .note-thanks{ padding:34px 28px 0; }
+#sjrsvp .rsvp-nav{ margin-top:20px; }
+@media (max-width:480px){
+  #sjrsvp .note-card{ padding:0 0 20px; }
+  #sjrsvp .rsvp-head{ padding:18px 14px 15px; }
+  #sjrsvp .rsvp-body{ padding:16px 16px 0; }
+  #sjrsvp .note-thanks{ padding:24px 16px 0; }
+}

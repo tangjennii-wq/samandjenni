@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="icon" href="favicon.ico" sizes="any">
-<link rel="stylesheet" href="site.css?v=20261212b">
+<link rel="stylesheet" href="site.css?v=20261212c">
 <script>/* Preflight veil. Runs before first paint: if the gate told us this guest
    still owes us their details, hold the page behind an opaque layer so the
    home page and the hero film never flash before the panel. account.js lifts
@@ -72,14 +72,13 @@ html.sj-veil .sjsheet{z-index:2800}</style>
         <button type="button" class="ts-note" data-note-open hidden>Note</button>
         <button type="button" class="ts-done" data-rsvp-open hidden>RSVP <span>&#10003;</span></button>
       </div>
-      <div class="eyebrow">Kindly reply</div>
-      <!-- The date the printed invitation carries. Keep the two in step: if the
-           card changes, this changes. The later internal cut-off deliberately
-           does NOT appear here, or anywhere else a guest could read it --
-           including this comment, since comments ship in the page source. -->
-      <p class="rsvp-by">by <b>10 January 2027</b></p>
+      <!-- The reply-by date lives in the form's own red band (rsvpform.js), which
+           is the date the printed invitation carries. It used to be repeated in
+           a page heading directly above; one is enough. -->
       <div id="sjrsvp"></div>
-      <div id="sjnote" style="margin-top:28px"></div>
+      <!-- No inline "leave a note" card here any more: this page is where
+           sign-in lands, so it is just the RSVP. The note is offered on the
+           thank-you screen and from the nav. -->
     </div>
   </section>
   <div class="cal-end">
