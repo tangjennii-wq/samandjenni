@@ -288,7 +288,7 @@
       cal:'20270318/20270319', at:'New York, NY' },
     { k:'rehearsal', name:'rehearsal dinner', when:'Fri Mar 19', where:'Chinese Tuxedo', url:CT,  show: seesEv([1, 2, 6]),
       cal:'20270319T223000Z/20270320T003000Z', at:CT_ADDR },
-    { k:'friday',    name:'welcome party',    when:'Fri Mar 19', where:'Chinese Tuxedo', url:CT,  show: seesEv([1, 2, 3, 5]),
+    { k:'friday',    name:'welcome party',    when:'Fri Mar 19', where:'Chinese Tuxedo', url:CT,  show: seesEv([1, 2, 3, 5, 6]),
       cal:'20270320T003000Z/20270320T030000Z', at:CT_ADDR },
     { k:'saturday',  name:'The Wedding',      when:'Sat Mar 20', where:'The Pierre',     url:PIE, show: true,
       cal:'20270320T220000Z/20270321T034500Z', at:PIE_ADDR },

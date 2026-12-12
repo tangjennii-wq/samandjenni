@@ -92,12 +92,12 @@ window.SJ_FEATURES = { overUnder: false };
   // reaches for a `<=` comparison on tier will silently invite tier 5 to the
   // rehearsal, or drop them from Friday.
   // TIER 6 is also outside the nesting: Sylvia, with Jenni's mum -- the
-  // rehearsal dinner, the wedding and brunch, and nothing else.
+  // rehearsal dinner, the welcome party, the wedding and brunch (no Thursday).
   function sees_(list){ return list.indexOf(tier) > -1; }
   var sees = {
     thursday:  sees_([1, 5]),
     rehearsal: sees_([1, 2, 6]),
-    friday:    sees_([1, 2, 3, 5]),   // Friday welcome party
+    friday:    sees_([1, 2, 3, 5, 6]),   // Friday welcome party
     saturday:  true,                  // the wedding itself is public, minus the details
     sunday:    sees_([1, 5, 6]),      // brunch = Thursday's group, plus tier 6
     // Chinese Tuxedo itself (travel directions, map pin): anyone at either
