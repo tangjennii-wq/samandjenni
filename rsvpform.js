@@ -418,9 +418,11 @@
         '<p class="thanks-ask">One quick thing while you\u2019re here.</p>' +
         '<div class="note-row3">' +
           '<button class="note-btn" type="button" data-note-open>Leave a note \u2192</button>' +
+          // A pill beside the note button, not a small text link under
+          // everything: changing a reply should be as easy to find as it is to do.
+          '<button class="thanks-edit" type="button" data-edit-rsvp>Edit RSVP</button>' +
         '</div>' +
         '<button class="thanks-skip" type="button" data-close>skip \u2014 all done</button>' +
-        '<p class="rsvp-edit-hint">Changed your mind? <button type="button" class="rsvp-edit-link" data-edit-rsvp>Edit your RSVP</button></p>' +
       '</div>';
   }
 
