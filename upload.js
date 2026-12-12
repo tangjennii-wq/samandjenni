@@ -55,6 +55,10 @@
       var looksImage = /^image\//.test(f && f.type || '') ||
                        /\.(jpe?g|png|webp|heic|heif|gif)$/i.test(f && f.name || '');
       if (!f || !looksImage) {
+        // Clear any earlier photo too: the message says this one didn't take,
+        // so quietly sending the previous one would be a surprise.
+        state = { name:'', path:'', status:'' };
+        if (onState) onState(state);
         if (f) render('', f.name || 'file', 'that is not an image — try a jpg or png');
         return;
       }
@@ -94,14 +98,14 @@
             else if (r.status) why = ' (error ' + r.status + ')';
             try { console.warn('[sj upload] failed', r.status, txt); } catch(e){}
             state.status = 'failed';
-            render(objUrl, f.name, 'upload failed' + why + ' — please attach it to the email');
+            render(objUrl, f.name, 'upload failed' + why + ' — try again, or text it to us');
             if (onState) onState(state);
           });
         });
       }).catch(function (err) {
         try { console.warn('[sj upload] threw', err); } catch(e){}
         state.status = 'failed';
-        render(objUrl, f.name, 'upload failed — please attach it to the email');
+        render(objUrl, f.name, 'upload failed — try again, or text it to us');
         if (onState) onState(state);
       });
     }

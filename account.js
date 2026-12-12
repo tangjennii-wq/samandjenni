@@ -86,7 +86,6 @@
     var isSurname = who && !isEmail && who.split(/\s+/).length === 1;
     var vName  = onFile.name || pr.person_name || (who && !isEmail && !isSurname ? titleCase(who) : '');
     return '' +
-      (chained ? '<div class="thanks-step">Step 3 of 3</div>' : '') +
       '<div class="acct-head">' +
         '<div class="acct-eyebrow">Signed in as</div>' +
         '<div class="acct-who">' + (vName || (who ? (isEmail ? who : titleCase(who)) : 'a guest')) + '</div>' +

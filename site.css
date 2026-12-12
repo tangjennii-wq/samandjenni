@@ -4124,3 +4124,75 @@ html, body{ overscroll-behavior-y:none; }
 
 /* The sheet itself must not clip its scrolling child. */
 .sjsheet--kb .sjsheet-body{ overflow-y:auto; -webkit-overflow-scrolling:touch; }
+
+/* ---- RSVP in three steps (Dec 2026): you -> your guest -> events ---------- */
+.rsvp-prog{ margin:0 0 12px; font-size:10px; font-weight:800; letter-spacing:.2em;
+  text-transform:uppercase; color:var(--red); }
+.rsvp-step[hidden]{ display:none !important; }
+.rsvp-step .rsvp-nav .rsvp-send{ flex:1; margin-top:0; }
+.rsvp-bring-q{ margin-bottom:10px; }
+.rsvp-bring-q .yn{ min-width:84px; }
+.rsvp-guests--plus:empty{ display:none; }
+.rsvp-bring-q .yn.on{ background:var(--red); border-color:var(--red); color:#fff; }
+/* welcome-back prompt for guests who already replied */
+.rsvp-revisit .note-row3{ display:flex; justify-content:center; }
+.rsvp-revisit .note-btn{ width:auto; white-space:nowrap; padding-left:28px; padding-right:28px; }
+/* The calendar button lives in .cal-end now, not the nav; the phone rule that
+   hid it from the nav was leaving an empty strip at the foot of every page. */
+@media (max-width:760px){ .cal-end .nav-cal{ display:inline-flex !important; } }
+
+/* ---- UX pass, Dec 2026 --------------------------------------------------- */
+/* Chosen "Maybe" drew its label and its "?" on top of each other. */
+.rsvp-list .yn.maybe.on{ color:transparent; }
+.plusone .yn.maybe.on{ color:#B4711A; }
+/* Hover colours stuck after a tap on touch screens, so the main button
+   changed colour exactly when an error appeared. Hover only where it exists. */
+@media (hover:none){
+  .note-btn:hover{ background:var(--gold); color:var(--dark); border-color:var(--dark); }
+  .sjsheet .rsvp-send:hover, .sjsheet .note-btn:hover{ background:var(--red); color:#fff; }
+}
+/* Thank-you on the RSVP page: centred buttons that don't wrap. */
+#sjrsvp .note-thanks .note-row3{ display:flex; justify-content:center; }
+#sjrsvp .note-thanks .note-btn{ width:auto; white-space:nowrap; padding-left:28px; padding-right:28px; }
+.thanks-skip, .rsvp-edit-link{ padding-top:12px; padding-bottom:12px; }
+.rsvp-by{ text-align:center; }
+#sjrsvp .note-card{ scroll-margin-top:84px; }
+/* Sheet top bar: scrolled content no longer shows through under the X. */
+.sjsheet-top{ background:inherit; padding-bottom:14px; z-index:1; }
+/* RSVP page on phones: event name on top, answers in a full-width row. */
+@media (max-width:480px){
+  #sjrsvp .note-card{ padding-left:14px; padding-right:14px; }
+  #sjrsvp .rsvp-list .rsvp-ev{ grid-template-columns:1fr; gap:8px; }
+  #sjrsvp .rsvp-list .rsvp-yn{ display:flex; gap:8px; }
+  #sjrsvp .rsvp-list .yn{ flex:1; min-height:44px; }
+}
+@media (max-width:760px){ .sjsheet .rsvp-list .yn{ min-width:44px; min-height:44px; } }
+/* "Edit RSVP" pill beside "Leave a note" on the thank-you */
+.note-thanks .note-row3{ display:flex; justify-content:center; align-items:center; gap:10px; flex-wrap:wrap; }
+.note-thanks .note-row3 .note-btn{ width:auto; margin-top:0; white-space:nowrap; padding-left:26px; padding-right:26px; }
+.thanks-edit{ height:44px; padding:0 22px; border-radius:var(--r-pill); background:none;
+  border:1.5px solid var(--dark); color:var(--dark); cursor:pointer; white-space:nowrap;
+  font:inherit; font-size:11.5px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; }
+.sjsheet .thanks-edit{ height:auto; min-height:44px; align-self:stretch; }
+@media (hover:hover){ .thanks-edit:hover{ background:var(--dark); color:#fff; } }
+.sjsheet .note-thanks .note-row3 .note-btn,
+.note-thanks .note-row3 .note-btn{ margin:0; }
+.sjsheet .note-thanks .note-row3 .thanks-edit{ height:46px; min-height:0; align-self:center; }
+
+/* ---- RSVP page: one focused card ----------------------------------------
+   The page is where sign-in lands. The card was 820px wide with the red band
+   floating inside its padding and fields stretched edge to edge; it is now a
+   narrow column with the band flush to the card's top. */
+#rsvp #sjrsvp{ margin-top:8px; }
+#sjrsvp .note-card{ max-width:560px; padding:0 0 28px; border:1px solid rgba(13,9,5,.12);
+  box-shadow:0 10px 30px rgba(13,9,5,.06); }
+#sjrsvp .rsvp-head{ margin:0; padding:26px 20px 22px; }
+#sjrsvp .rsvp-body{ padding:22px 32px 0; }
+#sjrsvp .note-thanks{ padding:34px 28px 0; }
+#sjrsvp .rsvp-nav{ margin-top:20px; }
+@media (max-width:480px){
+  #sjrsvp .note-card{ padding:0 0 20px; }
+  #sjrsvp .rsvp-head{ padding:18px 14px 15px; }
+  #sjrsvp .rsvp-body{ padding:16px 16px 0; }
+  #sjrsvp .note-thanks{ padding:24px 16px 0; }
+}

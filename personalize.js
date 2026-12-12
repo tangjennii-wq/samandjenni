@@ -91,15 +91,18 @@ window.SJ_FEATURES = { overUnder: false };
   // explicit membership check rather than `tier <= n`. Any new code that
   // reaches for a `<=` comparison on tier will silently invite tier 5 to the
   // rehearsal, or drop them from Friday.
-  // TIER 6 sits outside it too: tier 2 plus Sunday brunch (rehearsal, Friday,
-  // the wedding and brunch, but no Thursday). Added Dec 2026 for one guest.
+  // TIER 6 is also outside the nesting: Sylvia, with Jenni's mum -- the
+  // rehearsal dinner, the wedding and brunch, and nothing else.
   function sees_(list){ return list.indexOf(tier) > -1; }
   var sees = {
     thursday:  sees_([1, 5]),
     rehearsal: sees_([1, 2, 6]),
-    friday:    sees_([1, 2, 3, 5, 6]),   // Friday welcome party
+    friday:    sees_([1, 2, 3, 5]),   // Friday welcome party
     saturday:  true,                  // the wedding itself is public, minus the details
-    sunday:    sees_([1, 5, 6])       // brunch: Thursday's group plus tier 6
+    sunday:    sees_([1, 5, 6]),      // brunch = Thursday's group, plus tier 6
+    // Chinese Tuxedo itself (travel directions, map pin): anyone at either
+    // Friday event there -- the welcome party, or tier 6's rehearsal dinner.
+    fridayvenue: sees_([1, 2, 3, 5, 6])
   };
 
   document.documentElement.setAttribute('data-tier', String(tier));
@@ -142,6 +145,14 @@ window.SJ_FEATURES = { overUnder: false };
     var ev = el.getAttribute('data-event');
     if (sees[ev] === false) el.remove();
   });
+
+  // The rehearsal card's note ends "before the welcome party". A guest at the
+  // rehearsal but not the party (tier 6) shouldn't be told about it.
+  if (sees.rehearsal && !sees.friday) {
+    document.querySelectorAll('[data-event="rehearsal"] .enote').forEach(function (n) {
+      n.innerHTML = n.innerHTML.replace(/\s*(&mdash;|\u2014)\s*before the welcome party\.?/i, '.');
+    });
+  }
 
   // Not signed in: the Saturday card stays, but the exact time, the street
   // address and the add-to-calendar link come off it. "The Pierre, New York" is

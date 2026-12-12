@@ -91,11 +91,25 @@
     Object.keys(cache).forEach(function(k){
       var n = g(k); if(!n) return;
       n.value = cache[k] || '';
-      n.addEventListener('input', function(){ cache[k] = n.value; });
+      n.addEventListener('input', function(){
+        cache[k] = n.value;
+        var er = root.querySelector('.form-err'); if (er) er.remove();
+      });
     });
     root.querySelector('[data-send]').addEventListener('click', function () {
       var btn = this;
       var val = function(k){ var el = g(k); return el ? el.value.trim() : ''; };
+      // An entirely blank note used to send and be thanked for.
+      if (!val('Mem') && !val('WordS') && !val('WordJ') && !val('Song') && !(up && up.getPath())) {
+        var first = g('Mem'); if (first) first.focus();
+        var old = root.querySelector('.form-err'); if (old) old.remove();
+        var msg = document.createElement('p');
+        msg.className = 'form-err'; msg.setAttribute('role', 'alert');
+        msg.textContent = 'Write us something first \u2014 a memory, a word, a song or a photo.';
+        btn.parentNode.insertBefore(msg, btn);
+        return;
+      }
+      var stale = root.querySelector('.form-err'); if (stale) stale.remove();
       var saving = (window.SJUpload && window.SJUpload.save)
         ? window.SJUpload.save('wedding_notes', {
             guest_key: window.SJUpload.guestKey(),
@@ -115,7 +129,6 @@
       Object.keys(cache).forEach(function(k){ cache[k] = ''; });
       var card = root.querySelector('.note-card') || root;
       card.innerHTML = '<div class="note-thanks">' +
-        '<div class="thanks-step">Step 2 of 3</div>' +
         '<div class="note-h">Thank you \u2661</div>' +
         '<p class="note-sub">we\u2019ve got it \u2014 see you in New York.</p>' +
         // Last step: confirm where the paper invitation should go. That is the

@@ -27,7 +27,7 @@
   *{box-sizing:border-box;margin:0;padding:0}
   body{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;
     background:var(--dark);color:var(--dark);
-    font-family:'Figtree',system-ui,sans-serif;padding:28px;overflow:hidden}
+    font-family:'Figtree',system-ui,sans-serif;padding:28px;overflow-x:hidden}
   /* Film playing behind the gate */
   .bgvid{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
   .bgtint{position:fixed;inset:0;background:rgba(13,9,5,.35);z-index:-1}
@@ -95,6 +95,10 @@
      above it rather than floating in the middle */
   .gate-foot{ display:flex; justify-content:flex-end; margin-top:16px; }
   .gate-foot .skip{ margin-top:0; font-size:12.5px; color:#8a7967; }
+  .err{ margin-top:0; text-align:center; }
+  /* small phones: keep the names on one line */
+  h1{ font-size:clamp(25px,8.2vw,34px); white-space:nowrap; }
+  @media (max-width:380px){ .sub{ letter-spacing:.13em; } .box{ padding-left:18px; padding-right:18px; } }
 </style>
 </head>
 <body>
@@ -113,19 +117,21 @@
         <!-- The visible label said the same words as the button directly below
              it. Kept for screen readers only, since the field still needs a
              name — the placeholder alone isn't an accessible label. -->
-        <label class="sr-only" for="lastname">Your full name</label>
-        <!-- Name first, Dec 2026: the printed invitation's QR code is the same
-             for everyone, so the name is what tells us whose events to show.
-             An email still works in the same box (login.js spots the @). -->
+        <!-- One field: full name OR email. Names are the default (the QR code
+             on the invitation opens this page), and email is the way round a
+             nickname -- "Sam" when the list says "Samuel". login.js tells the
+             two apart by the @. -->
+        <!-- Above the field, not under the button: the field is refocused on an
+             error, so the keyboard is up and anything below it is hidden. -->
+        <div class="err" id="err" role="alert"></div>
+        <label class="sr-only" for="lastname">Your full name or email</label>
         <input id="lastname" name="lastname" type="text" autocomplete="name" autofocus
-               placeholder="your first and last name"
-               spellcheck="false" autocapitalize="words" />
+               placeholder="full name or email" autocapitalize="off" spellcheck="false" />
         <button type="submit">Find my invitation &rarr;</button>
       </form>
 
-      <div class="err" id="err"></div>
-      <p class="hint">Your name as it&rsquo;s written on your invitation.<br>
-        Your e-mail works too. Can&rsquo;t get in? Text us and we&rsquo;ll sort it.</p>
+      <p class="hint">Enter your first and last name &mdash; or your email.<br>
+        Can&rsquo;t get in? Text us and we&rsquo;ll sort it.</p>
       <!-- No "have a look around first" link: with the whole site private there
            is nowhere for it to go. The .skip / .gate-foot styles below are left
            in place deliberately — this has been on and off twice now, so
@@ -150,18 +156,35 @@
     if (f) f.action = '/api/login?next=' + encodeURIComponent(want);
   })();
 
+  // A first name or a surname on its own is not enough; say so here rather
+  // than after a round trip. An email passes straight through.
+  (function () {
+    var f = document.getElementById('gateform');
+    if (!f) return;
+    f.addEventListener('submit', function (ev) {
+      var v = document.getElementById('lastname').value.trim();
+      // Remembered for this tab only, so a "can't find that" comes back with
+      // the name still in the field to correct rather than retype.
+      try { sessionStorage.setItem('sj-gate-typed', v); } catch (e2) {}
+      if (v.indexOf('@') > -1 || /\S\s+\S/.test(v)) return;
+      ev.preventDefault();
+      var box = document.getElementById('err');
+      box.textContent = "we need your first and last name — or your email ♡";
+      box.classList.add('show');
+      document.getElementById('lastname').focus();
+    });
+  })();
   // Read once, up here: the first-name block below needs it, and `var` would
   // otherwise hoist the name but not the value.
   var e = new URLSearchParams(location.search).get('e');
 
   var MSG = {
-    pass: "we can't find you yet. try the name on your invitation ♡",
-    name: "we just need your name ♡",
-    full: "we just need your first and last name ♡",
-    notfound: "we can't find that name. try it the way it's written on your invitation, or the name of the person it's addressed to. still stuck? text us ♡",
+    pass: "we can't find that one — try your email instead ♡",
+    name: "we need your first and last name — or your email ♡",
+    email: "we need your first and last name — or your email ♡",
+    nomail: "we can't find that email — try your first and last name, or text us ♡",
     down: "the guest list isn't answering right now. give it a minute and try again ♡",
-    email: "we just need your name ♡",
-    list: "we can't find that email. try your name instead, or text us and we'll add it ♡"
+    list: "we can't find that one — if you go by a nickname, try your email instead. still stuck? text us ♡"
   };
 
   /* ── a surname shared by several guests ─────────────────────────────────
@@ -216,7 +239,10 @@
     box.textContent = MSG[e] || MSG.pass;
     box.classList.add('show');
     var f = document.getElementById('lastname');
-    if (f) f.focus();
+    if (f) {
+      try { if (!f.value) f.value = sessionStorage.getItem('sj-gate-typed') || ''; } catch (e3) {}
+      f.focus();
+    }
   }
 </script>
 </body>

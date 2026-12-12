@@ -116,21 +116,28 @@ export default async function handler(req, res) {
     return res.end();
   }
 
+  // Every bounce back to the gate keeps ?next=, so a typo doesn't cost the
+  // guest the page they were heading for. Allow-listed, as below.
+  const NEXT_OK = new Set(['weekend','recommendations','travel','faq','rsvp','over-under','stay']);
+  const nm = (req.url || '').match(/[?&]next=([^&]*)/);
+  const nwant = nm ? decodeURIComponent(nm[1]).replace(/\.html$/, '') : '';
+  const gate = (q) => '/gate?' + q + (NEXT_OK.has(nwant) ? '&next=' + nwant : '');
+
   let lastname = '';
   if (req.method === 'POST') {
     const body = req.body || {};
     if (typeof body === 'string') {
       const p = new URLSearchParams(body);
-      lastname = p.get('lastname') || '';
+      lastname = p.get('lastname') || [p.get('first'), p.get('last')].filter(Boolean).join(' ');
     } else {
-      lastname = body.lastname || '';
+      lastname = body.lastname || [body.first, body.last].filter(Boolean).join(' ');
     }
   }
 
   const ln = String(lastname).trim().toLowerCase();
 
   if (!ln) {
-    res.writeHead(302, { Location: '/gate?e=name' });
+    res.writeHead(302, { Location: gate('e=name') });
     return res.end();
   }
 
@@ -149,34 +156,32 @@ export default async function handler(req, res) {
   const email = (ln.match(/[^\s<>,;]+@[^\s<>,;]+/) || [])[0];
 
   /* Name or email, Dec 2026.
-     The printed invitation carries one QR code for everybody, so the gate can
-     no longer count on a personal link. Guests type their name; an email still
-     works for anyone who prefers it.
+     The printed invitation carries one QR code for everybody, so guests type
+     their first and last name; an email works in the same box.
 
      Names are matched inside Postgres by guest_find(), against
      wedding_guest_names (every spelling we hold, each pointing at a
      household). It forgives case, accents, titles, nicknames (Alex/Alexander),
-     word order, "La Borde"/"Laborde" and a slipped letter, and it answers with
-     the household's tier from wedding_households, so a couple always sees the
-     same events whichever of them signs in. It never returns anyone else's
-     name or email, so the list stays off the public internet.
+     word order, "La Borde"/"Laborde" and a slipped letter, and answers with
+     the household's tier, so a couple always sees the same events whichever
+     of them signs in. It never returns anyone else's name or email.
 
-     A bare surname is no longer enough. "lee" and "tang" are ten and six
-     people, and a surname is easy to guess, so we ask for first and last. */
-  let key, tier, degraded = false;
+     A bare surname is not enough: "lee" and "tang" are ten and six people,
+     and a surname is easy to guess. */
+  let matched, tier, degraded = false;
 
   if (email) {
-    key = email.replace(/[.,;]+$/, '');
-    const r = await lookUp(key);
+    matched = email.replace(/[.,;]+$/, '');
+    const r = await lookUp(matched);
     if (!r.allowed) {
-      res.writeHead(302, { Location: '/gate?e=list' });
+      res.writeHead(302, { Location: gate('e=nomail') });
       return res.end();
     }
     tier = r.tier; degraded = r.degraded;
   } else {
     const typed = asName(ln);
     if (!typed.includes(' ')) {
-      res.writeHead(302, { Location: '/gate?e=full' });
+      res.writeHead(302, { Location: gate('e=name') });
       return res.end();
     }
     let rows;
@@ -188,19 +193,18 @@ export default async function handler(req, res) {
         // Unlike the email path, an outage does NOT let a name in: anyone can
         // type a name, so failing open would open the site to everyone.
         console.error('[login] guest_find failed:', String((e2 && e2.message) || e2));
-        res.writeHead(302, { Location: '/gate?e=down' });
+        res.writeHead(302, { Location: gate('e=down') });
         return res.end();
       }
     }
     const hit = Array.isArray(rows) ? rows[0] : rows;
     const t = hit && Number(hit.tier);
     if (!hit || !hit.key || !(t >= 1 && t <= 6)) {
-      res.writeHead(302, { Location: '/gate?e=notfound' });
+      res.writeHead(302, { Location: gate('e=list') });
       return res.end();
     }
-    key = hit.key; tier = t;
+    matched = hit.key; tier = t;
   }
-  const matched = key;
 
   const maxAge = 60 * 60 * 24 * 400;
   /* No token cookie is issued on the email path, deliberately.
@@ -234,6 +238,7 @@ export default async function handler(req, res) {
   const m = (req.url || '').match(/[?&]next=([^&]*)/);
   const want = m ? decodeURIComponent(m[1]).replace(/\.html$/, '') : '';
   let next = (want && want !== 'index' && NEXT_ALLOWED.has(want)) ? '/' + want + '.html' : '/';
+  if (next === '/rsvp.html') next = '/';   // the RSVP is a sheet over the home page now
 
   /* Ask here, not in the browser.
      account.js used to decide whether to show the details panel by making two
@@ -243,11 +248,40 @@ export default async function handler(req, res) {
      We are already talking to Supabase on this request, so one more call costs
      nothing and lets the client open the panel on the very first frame.
      Failure is silent: no flag, and account.js falls back to its own lookup. */
-  try {
+  /* RSVP first. Signing in with nowhere particular to go lands on the RSVP
+     until someone in the household has replied (under any of its names or
+     emails -- household_rsvped answers a bare true/false); the thank-you
+     screen then sends them on to the home page. A lookup failure falls back
+     to the home page: never trap a guest on a form because a check blipped.
+     The details panel is skipped on this path -- the RSVP's own thank-you
+     chain leads to it, and two sheets at once is a wall. */
+  /* A household that HAS replied is asked once, on its first sign-in after
+     replying, whether anything has changed (/rsvp.html?revisit=1 shows
+     "change my RSVP" / "no changes"). sj_asked remembers that this guest was
+     asked on this device, so later sign-ins go straight to the home page. */
+  let toRsvp = false;
+  let asked = null;
+  if (next === '/') {
+    let replied = null;
+    try { replied = await rpc('household_rsvped', matched); } catch (e) {}
+    if (replied === false) { toRsvp = true; next = '/?rsvp=1'; }
+    else if (replied === true) {
+      const had = ((req.headers && req.headers.cookie) || '').match(/(?:^|;\s*)sj_asked=([^;]*)/);
+      if (!had || decodeURIComponent(had[1]) !== matched) {
+        toRsvp = true; next = '/?revisit=1'; asked = matched;
+      }
+    }
+  }
+
+  if (!toRsvp) try {
     const detailed = await rpc('guest_detailed', matched);
     if (detailed !== true) next += (next.includes('?') ? '&' : '?') + 'details=1';
   } catch (e) { /* leave it to the client */ }
 
+  if (asked) {
+    res.setHeader('Set-Cookie', [].concat(res.getHeader('Set-Cookie') || [],
+      `sj_asked=${encodeURIComponent(asked)}; Path=/; Max-Age=${maxAge}; SameSite=Lax; Secure`));
+  }
   res.writeHead(302, { Location: next });
   return res.end();
 }

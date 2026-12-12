@@ -38,6 +38,16 @@
 
   var who = cookie('sj_guest').trim().toLowerCase();
 
+  // How this page was reached from sign-in, if it was. See the foot of the file.
+  var ENTRY = /[?&]revisit=1\b/.test(location.search) ? 'revisit'
+            : /[?&]rsvp=1\b/.test(location.search)    ? 'rsvp' : '';
+  if (ENTRY) {
+    try {
+      history.replaceState(null, '', location.pathname +
+        location.search.replace(/([?&])(revisit|rsvp)=1&?/g, '$1').replace(/[?&]$/, '') + location.hash);
+    } catch(e){}
+  }
+
   /* ── per-guest browser keys ───────────────────────────────────────────
      Everything this file writes to localStorage is namespaced by the signed-in
      guest. Global keys meant the NEXT person to use the same browser inherited
@@ -162,6 +172,16 @@
        nothing. Ten households have both people on file; the rest get an empty
        second row exactly as before. Prefilled, not required: whoever is coming
        gets named, and anyone coming alone clears it. */
+    /* ...unless the "partner" is the guest themselves. A second address on
+       file for one person comes back as their own partner ("Dr. Andrew Lee"
+       twice), which prefilled the +1 row with the guest's own name and their
+       other email. Compared with titles stripped; a match drops both. */
+    var bare = function(x){ return String(x || '').toLowerCase()
+      .replace(/\b(dr|mr|mrs|ms|prof|rev)\.?\s+/g, '').replace(/[^a-z]+/g, ''); };
+    if (pr.partner_name && (bare(pr.partner_name) === bare(pr.person_name) ||
+                            bare(pr.partner_name) === bare(who))) {
+      pr = Object.assign({}, pr, { partner_name: '', partner_email: '' });
+    }
     if (pr.partner_name  && !PRE.partnerName)  { PRE.partnerName  = pr.partner_name;  moved = true; }
     if (pr.partner_email && !PRE.partnerEmail) { PRE.partnerEmail = pr.partner_email; moved = true; }
     return moved;
@@ -194,8 +214,8 @@
      what's on screen. */
   function syncGuestRows(root){
     if (!root) return;
-    var countEl = root.querySelector('input[id$="Count"]');
-    if (countEl) countEl.value = String(Math.max(1, Math.min(2, PRE.party || 1)));
+    /* The seat count is the guest's own answer to "bringing a guest?" now
+       (everyone may bring one), so a late profile only fills blanks. */
     if (typeof root.__sjRenderGuests === 'function') root.__sjRenderGuests();
     else fillBlanks(root);
   }
@@ -267,11 +287,11 @@
     { k:'thursday',  name:'welcome hang',     when:'Thu Mar 18', where:'TBD',            show: seesEv([1, 5]),
       cal:'20270318/20270319', at:'New York, NY' },
     { k:'rehearsal', name:'rehearsal dinner', when:'Fri Mar 19', where:'Chinese Tuxedo', url:CT,  show: seesEv([1, 2, 6]),
-      cal:'20270319T220000Z/20270320T000000Z', at:CT_ADDR },
-    { k:'friday',    name:'welcome party',    when:'Fri Mar 19', where:'Chinese Tuxedo', url:CT,  show: seesEv([1, 2, 3, 5, 6]),
-      cal:'20270320T000000Z/20270320T040000Z', at:CT_ADDR },
+      cal:'20270319T223000Z/20270320T003000Z', at:CT_ADDR },
+    { k:'friday',    name:'welcome party',    when:'Fri Mar 19', where:'Chinese Tuxedo', url:CT,  show: seesEv([1, 2, 3, 5]),
+      cal:'20270320T003000Z/20270320T030000Z', at:CT_ADDR },
     { k:'saturday',  name:'The Wedding',      when:'Sat Mar 20', where:'The Pierre',     url:PIE, show: true,
-      cal:'20270320T210000Z/20270321T034500Z', at:PIE_ADDR },
+      cal:'20270320T220000Z/20270321T034500Z', at:PIE_ADDR },
     { k:'sunday',    name:'farewell brunch',  when:'Sun Mar 21', where:'TBD',            show: seesEv([1, 5, 6]),
       cal:'20270321/20270322', at:'New York, NY' }
   ].filter(function(e){ return e.show; });
@@ -308,10 +328,10 @@
     var nId = p + 'GN' + i, eId = p + 'GE' + i, dId = p + 'GD' + i;
     return '<div class="guest-row" data-guest="' + i + '">' +
       '<div class="guest-fields">' +
-        '<div class="note-field">' + lab(i === 0 ? 'Name' : 'Guest') +
+        '<div class="note-field">' + lab(i === 0 ? 'Name' : 'Guest name') +
           '<input id="' + nId + '" class="note-f gname" type="text" ' + A(whose + ' name') +
             'placeholder="" value="' + vName.replace(/"/g,'&quot;') + '"></div>' +
-        '<div class="note-field">' + lab('Email') +
+        '<div class="note-field">' + lab(i === 0 ? 'Email' : 'Guest email') +
           '<input id="' + eId + '" class="note-f gemail" type="email" ' + A(whose + ' email') +
             'placeholder="" value="' +
             vEmail.replace(/"/g,'&quot;') + '"></div>' +
@@ -341,38 +361,50 @@
     }).join('');
   }
 
-  // The whole form, one screen.
+  /* The form, in three steps: you -> your guest -> events.
+     It was one long screen, and the guest row sat between the guest's own
+     details and the events, where it was easy to miss (Dec 2026: a friend
+     could not see how to add their +1). Everyone may bring a guest, so step 2
+     always asks, and the answer -- not the guest list -- decides whether a
+     second row exists. */
   function formHTML(p){
+    var nav = function(back, fwd){
+      return '<div class="rsvp-nav">' +
+        (back ? '<button class="rsvp-back" type="button" data-back>\u2190 Back</button>' : '') +
+        fwd + '</div>';
+    };
+    var next = '<button class="note-btn rsvp-send rsvp-next" type="button" data-next>Next \u2192</button>';
     return '' +
       '<div class="rsvp-head">' +
         '<div class="rsvp-title">R S V P</div>' +
         '<div class="rsvp-sub">reply by 10 January 2027</div>' +
       '</div>' +
       '<div class="rsvp-body">' +
+        '<div class="rsvp-prog" data-prog aria-live="polite"></div>' +
 
-        '<div class="rsvp-sect">' +
-          /* One row per seat the household actually has. The "Plus one? Yes/No"
-             toggle that used to sit between these two containers is gone: the
-             guest list already knows whether this invitation is for one person
-             or two, so asking was either offering a plus one that does not
-             exist (16 households) or asking someone to confirm what their own
-             invitation says (108). Whoever is coming gets named in the second
-             row either way. */
+        '<div class="rsvp-step" data-step="1">' +
           '<div class="rsvp-guests" data-guests></div>' +
-          '<div class="rsvp-guests rsvp-guests--plus" data-guests-plus></div>' +
-          '<input id="' + p + 'Count" type="hidden" value="' + PRE.party + '">' +
+          nav(false, next) +
         '</div>' +
 
-        '<div class="rsvp-sect">' +
-          '<div class="rsvp-sect-h">which events' +
+        '<div class="rsvp-step" data-step="2" hidden>' +
+          '<div class="rsvp-ev rsvp-bring-q">' +
+            '<div class="rsvp-evname"><b>Bringing a guest?</b></div>' +
+            '<div class="rsvp-yn">' +
+              '<button type="button" class="yn p1 yes" data-bring="yes">Yes</button>' +
+              '<button type="button" class="yn p1 no" data-bring="no">No</button>' +
+            '</div></div>' +
+          '<div class="rsvp-guests rsvp-guests--plus" data-guests-plus></div>' +
+          '<input id="' + p + 'Count" type="hidden" value="1">' +
+          nav(true, next) +
+        '</div>' +
+
+        '<div class="rsvp-step" data-step="3" hidden>' +
+          '<div class="rsvp-sect-h">Which events' +
             '<span class="rsvp-sect-n">' + EVENTS.length + '</span></div>' +
           '<div class="rsvp-list">' + eventRows() + '</div>' +
+          nav(true, '<button class="note-btn rsvp-send" type="button" data-send>Send RSVP</button>') +
         '</div>' +
-
-        // The photo prompt used to live here. It was optional and it was the
-        // second tallest thing on the form, so it now waits until after the
-        // reply is safely in and asks on the thank-you screen instead.
-        '<button class="note-btn rsvp-send" type="button" data-send>Send RSVP</button>' +
       '</div>';
   }
 
@@ -384,22 +416,23 @@
      any more — this button carries data-note-open, which notes.js already
      listens for on document, and SJSheet replaces whatever sheet is live. So the
      hand-off costs one attribute rather than a second copy of the form. */
-  function thanksHTML(calHtml){
+  function thanksHTML(calHtml, coming){
     return '' +
       '<div class="note-thanks">' +
-        '<div class="thanks-step">Step 1 of 3</div>' +
         '<div class="note-h">Thank you \u2661</div>' +
-        '<p class="note-sub">your reply is in \u2014 we can\u2019t wait.</p>' +
+        '<p class="note-sub">your reply is in \u2014 ' + (coming === false ? 'we\u2019ll miss you.' : 'we can\u2019t wait.') + '</p>' +
         calHtml +
         // Was two sentences of explanation above a full-width red slab. The
         // button says what it does, so the paragraph only has to say how long
         // it takes \u2014 and the pill is the same size as every other pill.
-        '<p class="thanks-ask">Two quick things while you\u2019re here.</p>' +
+        '<p class="thanks-ask">One quick thing while you\u2019re here.</p>' +
         '<div class="note-row3">' +
           '<button class="note-btn" type="button" data-note-open>Leave a note \u2192</button>' +
+          // A pill beside the note button, not a small text link under
+          // everything: changing a reply should be as easy to find as it is to do.
+          '<button class="thanks-edit" type="button" data-edit-rsvp>Edit RSVP</button>' +
         '</div>' +
         '<button class="thanks-skip" type="button" data-close>skip \u2014 all done</button>' +
-        '<p class="rsvp-edit-hint">Changed your mind? <button type="button" class="rsvp-edit-link" data-edit-rsvp>Edit your RSVP</button></p>' +
       '</div>';
   }
 
@@ -410,6 +443,11 @@
     var guestData = [];
     // Kept only so an old saved draft still parses; nothing sets it any more.
     var plusOneVal = PRE.party > 1 ? 'yes' : 'no';
+    // "Bringing a guest?" -- '' until answered. An earlier reply or draft
+    // answers it already.
+    var bringing = (prev && prev.guests) ? (prev.guests.length > 1 ? 'yes' : 'no') : '';
+    var step = 1;
+    var formShown = false;   // first paint must not scroll the page
     var uploader = null;
     var card = root.querySelector('.note-card') || root;
 
@@ -451,7 +489,7 @@
       saveGuestFields();
       try {
         localStorage.setItem(DRAFT_KEY, JSON.stringify({
-          guests: guestData, events: answers, plusOne: plusOneVal
+          guests: guestData, events: answers, plusOne: plusOneVal, bringing: bringing
         }));
       } catch(e){}   // private mode / quota — a lost draft must never break Send
     }
@@ -491,8 +529,8 @@
         box = document.createElement('p');
         box.className = 'form-err';
         box.setAttribute('role', 'alert');
-        var send = root.querySelector('[data-send]');
-        if (send) send.parentNode.insertBefore(box, send);
+        var nav = root.querySelector('.rsvp-step:not([hidden]) .rsvp-nav');
+        if (nav) nav.parentNode.insertBefore(box, nav);
       }
       box.textContent = msg;
     }
@@ -534,13 +572,84 @@
       card.innerHTML = formHTML(p);
       clearErr();
 
-      // The hidden count drives how many rows render; it comes from the guest
-      // list via the profile lookup, so there is nothing for the guest to set.
+      // The hidden count drives how many rows render: two once they say
+      // they're bringing a guest.
       var countEl = g('Count');
-      if (countEl) countEl.value = String(Math.max(1, Math.min(2, PRE.party || 1)));
+      if (countEl) countEl.value = bringing === 'yes' ? '2' : '1';
       // Let loadProfile() redraw the rows if the profile lands after this point.
       root.__sjRenderGuests = renderGuests;
       renderGuests();
+
+      function setBringing(v){
+        saveGuestFields();
+        bringing = v;
+        if (countEl) countEl.value = v === 'yes' ? '2' : '1';
+        root.querySelectorAll('[data-bring]').forEach(function(x){
+          x.classList.toggle('on', x.dataset.bring === v);
+        });
+        renderGuests();
+        clearErr();
+        saveDraft();
+        if (v === 'yes') {
+          var gn = root.querySelector('.guest-row[data-guest="1"] .gname');
+          if (gn && !gn.value) { try { gn.focus({ preventScroll:true }); } catch(e){ gn.focus(); } }
+        }
+      }
+      root.querySelectorAll('[data-bring]').forEach(function(b){
+        if (b.dataset.bring === bringing) b.classList.add('on');
+        b.addEventListener('click', function(){ setBringing(b.dataset.bring); });
+      });
+
+      var STEP_NAMES = ['', 'you', 'your guest', 'events'];
+      function go(n, quiet){
+        saveGuestFields();
+        step = n;
+        clearErr();
+        root.querySelectorAll('.rsvp-step').forEach(function(el){
+          el.hidden = Number(el.dataset.step) !== n;
+        });
+        var prog = root.querySelector('[data-prog]');
+        if (prog) prog.textContent = 'step ' + n + ' of 3 \u00b7 ' + STEP_NAMES[n];
+        var top = card;
+        if (!quiet && top.scrollIntoView) {
+          try { top.scrollIntoView({ behavior:'smooth', block:'start' }); } catch(e){}
+        }
+      }
+
+      // Each step checks its own fields before moving on, so a problem is
+      // shown on the screen where it can be fixed.
+      function stepOk(n){
+        var rows = [].slice.call(root.querySelectorAll('.guest-row'));
+        if (n === 1) {
+          var missing = [];
+          if (!rows.length || !rows[0].querySelector('.gname').value.trim()) missing.push('your name');
+          var em = rows.length ? rows[0].querySelector('.gemail').value.trim() : '';
+          if (!em) missing.push('your email');
+          else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) missing.push('a valid email');
+          if (missing.length) { showErr('We still need ' + missing.join(' and ') + '.'); return false; }
+        }
+        if (n === 2) {
+          if (!bringing) { showErr('Let us know if you\u2019re bringing a guest.'); return false; }
+          if (bringing === 'yes') {
+            var r2 = root.querySelector('.guest-row[data-guest="1"] .gname');
+            if (!r2 || !r2.value.trim()) { showErr('What\u2019s your guest\u2019s name?'); return false; }
+            var e2 = root.querySelector('.guest-row[data-guest="1"] .gemail');
+            var v2 = e2 ? e2.value.trim() : '';
+            if (v2 && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v2)) {
+              showErr('That guest email doesn\u2019t look right \u2014 fix it or leave it blank.'); return false;
+            }
+          }
+        }
+        return true;
+      }
+      root.querySelectorAll('[data-next]').forEach(function(b){
+        b.addEventListener('click', function(){ if (stepOk(step)) go(step + 1); });
+      });
+      root.querySelectorAll('[data-back]').forEach(function(b){
+        b.addEventListener('click', function(){ go(step - 1); });
+      });
+      go(1, !formShown);
+      formShown = true;
 
       root.querySelectorAll('.yn:not(.p1)').forEach(function(b){
         if (answers[b.dataset.k] === b.dataset.v) b.classList.add('on');
@@ -551,6 +660,7 @@
           b.classList.add('on');
           var row = b.closest('.rsvp-ev');
           if (row) row.classList.remove('miss');
+          if (!EVENTS.some(function(e){ return !answers[e.k]; })) clearErr();
           saveDraft();
         });
       });
@@ -558,13 +668,10 @@
       root.querySelector('[data-send]').addEventListener('click', function(){
         var btn = this;
 
-        var rows = [].slice.call(root.querySelectorAll('.guest-row'));
-        var missing = [];
-        if (!rows.length || !rows[0].querySelector('.gname').value.trim()) missing.push('your name');
-        var email = rows.length ? rows[0].querySelector('.gemail').value.trim() : '';
-        if (!email) missing.push('your email');
-        else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) missing.push('a valid email');
-        if (missing.length) { showErr('We still need ' + missing.join(' and ') + '.'); return; }
+        // Belt and braces: steps 1 and 2 were checked on the way here, but a
+        // restored draft can land someone on step 3 with a gap behind them.
+        if (!stepOk(1)) { var m1 = root.querySelector('.form-err'); var t1 = m1 && m1.textContent; go(1); if (t1) showErr(t1); return; }
+        if (!stepOk(2)) { var m2 = root.querySelector('.form-err'); var t2 = m2 && m2.textContent; go(2); if (t2) showErr(t2); return; }
 
         if (EVENTS.some(function(e){ return !answers[e.k]; })){
           showErr('Please pick an answer for every event.');
@@ -643,15 +750,12 @@
         });
       });
 
-      if (card.scrollIntoView) {
-        try { card.scrollIntoView({ behavior:'smooth', block:'start' }); }
-        catch(e){ card.scrollIntoView(true); }
-      }
     }
 
     /* ── the thank-you ───────────────────────────────────────────── */
     function renderThanks(){
-      card.innerHTML = thanksHTML(calBlock());
+      var anyYes = EVENTS.some(function(e){ return answers[e.k] === 'yes' || answers[e.k] === 'maybe'; });
+      card.innerHTML = thanksHTML(calBlock(), anyYes);
 
       // No inline note form to wire any more — the button above opens the
       // note sheet, which notes.js owns.
@@ -660,10 +764,12 @@
          passed nothing, so this button was rendered and never bound — the same
          dead-control bug as the details panel's "skip for now". Fall back to
          simply hiding the thank-you block. */
+      /* On the RSVP page itself (no onSent) "done" means on to the home page:
+         sign-in lands new guests here first, so this is how they reach the
+         site. In the sheet it closes the sheet, as before. */
+      if (skip && !onSent) skip.textContent = 'all done \u2014 to the site \u2192';
       if (skip) skip.addEventListener('click', onSent || function(){
-        var card = skip.closest('.rsvp-thanks') || skip.parentNode;
-        if (card) card.hidden = true;
-        skip.hidden = true;
+        location.href = '/';
       });
 
       var editBtn = root.querySelector('[data-edit-rsvp]');
@@ -674,7 +780,43 @@
     var alreadyDone = false;
     try { alreadyDone = localStorage.getItem(DONE_KEY) === '1'; } catch(e){}
 
-    if (alreadyDone && prev) {
+    /* Welcome back. login.js sends a household that has already replied here
+       with ?revisit=1, once per device, to ask whether anything has changed.
+       Yes opens the form (filled in if the reply was made on this device);
+       no goes on to the home page. The flag is stripped from the address so a
+       refresh or a shared link does not ask again. */
+    // ENTRY is read (and stripped from the address) once, at the foot of this
+    // file; it applies to the first mount only, so reopening the sheet later
+    // shows the ordinary form or thank-you.
+    var revisit = ENTRY === 'revisit';
+    ENTRY = '';
+
+    function startForm(){
+      var draft = loadDraft();
+      if (draft) {
+        if (draft.guests && draft.guests.length) guestData = draft.guests;
+        if (draft.events) answers = Object.assign(answers, draft.events);
+        if (draft.bringing === 'yes' || draft.bringing === 'no') bringing = draft.bringing;
+      }
+      renderForm();
+      loadProfile(root);
+      fillBlanks(root);
+    }
+
+    if (revisit) {
+      card.innerHTML =
+        '<div class="note-thanks rsvp-revisit">' +
+          '<div class="note-h">Welcome back \u2661</div>' +
+          '<p class="note-sub">we already have your RSVP. Has anything changed?</p>' +
+          '<div class="note-row3">' +
+            '<button class="note-btn" type="button" data-revisit-edit>Change my RSVP</button>' +
+          '</div>' +
+          '<button class="thanks-skip" type="button" data-revisit-home>no changes \u2014 take me to the site \u2192</button>' +
+        '</div>';
+      root.querySelector('[data-revisit-edit]').addEventListener('click', startForm);
+      // In the sheet (onSent closes it) the home page is already underneath.
+      root.querySelector('[data-revisit-home]').addEventListener('click', onSent || function(){ location.href = '/'; });
+    } else if (alreadyDone && prev) {
       renderThanks();
     } else {
       // Pick up anything typed before the drawer was closed. Seeding guestData
@@ -683,6 +825,7 @@
       if (draft) {
         if (draft.guests && draft.guests.length) guestData = draft.guests;
         if (draft.events) answers = Object.assign(answers, draft.events);
+        if (draft.bringing === 'yes' || draft.bringing === 'no') bringing = draft.bringing;
         // Old drafts carry a plusOne flag. Ignore it: the seat count now comes
         // from the guest list, so a stale draft must not resurrect a second row
         // for a household that only has one seat.
@@ -844,4 +987,11 @@
 
   // Last, so nothing else is half-built when the sheet goes up.
   maybePrompt();
+
+  /* Sign-in lands here: /?rsvp=1 for a guest who has not replied, /?revisit=1
+     for one who has (asked once whether anything changed). Both open the RSVP
+     as the full-screen sheet over the home page, so finishing or closing it
+     leaves the guest on the home page. The /rsvp page used to be the landing,
+     but it drew the same form in an older, boxed style. */
+  if (!inline && ENTRY) openSheet();
 })();
