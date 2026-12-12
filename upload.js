@@ -246,4 +246,30 @@
 
   window.SJUpload = { wire: wire, save: save, upsert: upsert, guestKey: guestKey,
                       rpc: rpc, rpcArgs: rpcArgs, token: token };
+
+  /* ── keep the events tier current ──────────────────────────────────────
+     sj_tier is written once, at sign-in, and lasts 400 days. So when Jenni
+     moves a household (say, onto the rehearsal dinner list), anyone who had
+     already signed in kept seeing their old events until they signed in again.
+     Ask once per visit; if the guest list now says something different,
+     update the cookie and reload so the right cards show. sessionStorage
+     guards against a reload loop. A failed lookup changes nothing. */
+  (function refreshTier(){
+    var key = guestKey().trim();
+    if (!key) return;
+    var have = (document.cookie.split('; ').find(function(r){ return r.indexOf('sj_tier=') === 0; }) || '').split('=')[1] || '';
+    var tok = token();
+    var ask = tok
+      ? rpcArgs('household_for', { p_token: tok, p_email: null }).then(function(rows){
+          var h = Array.isArray(rows) ? rows[0] : rows; return h && h.tier; })
+      : rpc('guest_tier', key);
+    ask.then(function(t){
+      t = String(t == null ? '' : t);
+      if (!/^[1-6]$/.test(t) || t === have) return;
+      try { if (sessionStorage.getItem('sj-tier-refreshed') === t) return;
+            sessionStorage.setItem('sj-tier-refreshed', t); } catch (e) { return; }
+      document.cookie = 'sj_tier=' + t + '; Path=/; Max-Age=' + (60*60*24*400) + '; SameSite=Lax; Secure';
+      location.reload();
+    }).catch(function(){});
+  })();
 })();

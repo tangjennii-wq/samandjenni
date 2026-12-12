@@ -155,88 +155,55 @@ export default async function handler(req, res) {
   // An email may be typed as "First Last <a@b.com>" or with stray punctuation.
   const email = (ln.match(/[^\s<>,;]+@[^\s<>,;]+/) || [])[0];
 
-  /* Email only.
-     Surname keys were the weak point: "lee" and "tang" are guessable by
-     anyone, and a correct guess handed over the weekend's addresses and times.
-     Full names are little better if you know who was invited. Everyone we
-     have written to has an email, so that is now the key.
+  /* Name or email, Dec 2026.
+     The printed invitation carries one QR code for everybody, so guests type
+     their first and last name; an email works in the same box.
 
-     EMAIL_ONLY = false restores name and surname sign-in. Nothing was deleted
-     from the database; those keys still exist and still carry their tiers, so
-     this is a one-word revert. Eight households have no email on file and
-     cannot sign in while this is true -- they text us and we add one. */
-  /* Dec 2026: back to names. The invitation carries a QR code that opens the
-     site, and guests sign in with their first and last name. Every household
-     has full-name keys in wedding_guest_names and no name is shared between
-     households, so a full name lands on exactly one invitation. Bare surnames
-     are refused below rather than looked up. Email still works if typed. */
-  const EMAIL_ONLY = false;
-  if (EMAIL_ONLY && !email) {
-    res.writeHead(302, { Location: gate('e=email') });
-    return res.end();
-  }
+     Names are matched inside Postgres by guest_find(), against
+     wedding_guest_names (every spelling we hold, each pointing at a
+     household). It forgives case, accents, titles, nicknames (Alex/Alexander),
+     word order, "La Borde"/"Laborde" and a slipped letter, and answers with
+     the household's tier, so a couple always sees the same events whichever
+     of them signs in. It never returns anyone else's name or email.
 
-  const key = email ? email.replace(/[.,;]+$/, '') : asName(ln);
-  // A name needs a first AND a last. A lone surname is guessable and shared.
-  if (!email && key && !key.includes(' ')) {
-    res.writeHead(302, { Location: gate('e=name') });
-    return res.end();
-  }
-  if (!key) {
-    res.writeHead(302, { Location: gate('e=name') });
-    return res.end();
-  }
+     A bare surname is not enough: "lee" and "tang" are ten and six people,
+     and a surname is easy to guess. */
+  let matched, tier, degraded = false;
 
-  // Try the name as typed, then fall back to the last word alone — someone who
-  // types a full name we only hold a surname for still gets in.
-  let { allowed, tier, ambiguous, degraded } = await lookUp(key);
-  let matched = key;
-  // Surname fallback off: with first + last required, falling back to the
-  // surname alone would let "Anyone Tang" in. Flip to true to restore it.
-  const SURNAME_FALLBACK = false;
-  if (SURNAME_FALLBACK && !allowed && !email && key.includes(' ')) {
-    // apostrophes are stripped from stored surnames ("obrien", not "o'brien"),
-    // so strip them here too or O'Brien never matches the fallback
-    const surname = key.split(' ').pop().replace(/'/g, '');
-    const alt = await lookUp(surname);
-    if (alt.allowed) {
-      allowed = true; tier = alt.tier; degraded = alt.degraded; matched = surname;
-      // They gave a full name and we only hold the surname. Do NOT ask for a
-      // first name here — they already gave one, and asking again would loop.
-      ambiguous = false;
+  if (email) {
+    matched = email.replace(/[.,;]+$/, '');
+    const r = await lookUp(matched);
+    if (!r.allowed) {
+      res.writeHead(302, { Location: gate('e=nomail') });
+      return res.end();
     }
-  }
-  // "Tang Alan" / "Tang, Alan": two words the wrong way round.
-  if (!allowed && !email && key.split(' ').length === 2) {
-    const flipped = key.split(' ').reverse().join(' ');
-    const alt = await lookUp(flipped);
-    if (alt.allowed && !alt.degraded) {
-      allowed = true; tier = alt.tier; ambiguous = alt.ambiguous; degraded = false; matched = flipped;
+    tier = r.tier; degraded = r.degraded;
+  } else {
+    const typed = asName(ln);
+    if (!typed.includes(' ')) {
+      res.writeHead(302, { Location: gate('e=name') });
+      return res.end();
     }
-  }
-  if (!allowed) {
-    res.writeHead(302, { Location: gate(email ? 'e=nomail' : 'e=list') });
-    return res.end();
-  }
-
-  /* ── one bare surname, several people ───────────────────────────────────
-     "tang" is six people and "lee" is ten. Signing them in at the fallback
-     tier is a silent downgrade: Jenni typing her own surname was shown two
-     events instead of five, and nothing on screen explained why.
-
-     So ask for the first name instead — once. `retry=1` comes back on the
-     second attempt and lets them through at the fallback tier, so a guest we
-     genuinely only hold a surname for can never be locked in a loop.
-
-     The surname is echoed into the query string so the gate can name it in
-     the prompt. It is matched against /^[a-z' ]{1,40}$/ before being sent and
-     re-checked on arrival: it originates from user input, and reflecting that
-     into a page unchecked is how you get an injection. */
-  const retried = /[?&]retry=1/.test(req.url || '');
-  if (ambiguous && !email && !key.includes(' ') && !retried) {
-    const safe = /^[a-z' ]{1,40}$/.test(key) ? encodeURIComponent(key) : '';
-    res.writeHead(302, { Location: gate('e=first' + (safe ? '&s=' + safe : '')) });
-    return res.end();
+    let rows;
+    try {
+      rows = await rpcArgs('guest_find', { p_name: typed });
+    } catch (e) {
+      try { rows = await rpcArgs('guest_find', { p_name: typed }); }
+      catch (e2) {
+        // Unlike the email path, an outage does NOT let a name in: anyone can
+        // type a name, so failing open would open the site to everyone.
+        console.error('[login] guest_find failed:', String((e2 && e2.message) || e2));
+        res.writeHead(302, { Location: gate('e=down') });
+        return res.end();
+      }
+    }
+    const hit = Array.isArray(rows) ? rows[0] : rows;
+    const t = hit && Number(hit.tier);
+    if (!hit || !hit.key || !(t >= 1 && t <= 6)) {
+      res.writeHead(302, { Location: gate('e=list') });
+      return res.end();
+    }
+    matched = hit.key; tier = t;
   }
 
   const maxAge = 60 * 60 * 24 * 400;
