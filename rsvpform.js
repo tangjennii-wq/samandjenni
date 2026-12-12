@@ -38,6 +38,16 @@
 
   var who = cookie('sj_guest').trim().toLowerCase();
 
+  // How this page was reached from sign-in, if it was. See the foot of the file.
+  var ENTRY = /[?&]revisit=1\b/.test(location.search) ? 'revisit'
+            : /[?&]rsvp=1\b/.test(location.search)    ? 'rsvp' : '';
+  if (ENTRY) {
+    try {
+      history.replaceState(null, '', location.pathname +
+        location.search.replace(/([?&])(revisit|rsvp)=1&?/g, '$1').replace(/[?&]$/, '') + location.hash);
+    } catch(e){}
+  }
+
   /* ── per-guest browser keys ───────────────────────────────────────────
      Everything this file writes to localStorage is namespaced by the signed-in
      guest. Global keys meant the NEXT person to use the same browser inherited
@@ -775,13 +785,11 @@
        Yes opens the form (filled in if the reply was made on this device);
        no goes on to the home page. The flag is stripped from the address so a
        refresh or a shared link does not ask again. */
-    var revisit = !onSent && /[?&]revisit=1\b/.test(location.search);
-    if (revisit) {
-      try {
-        history.replaceState(null, '', location.pathname +
-          location.search.replace(/([?&])revisit=1&?/, '$1').replace(/[?&]$/, '') + location.hash);
-      } catch(e){}
-    }
+    // ENTRY is read (and stripped from the address) once, at the foot of this
+    // file; it applies to the first mount only, so reopening the sheet later
+    // shows the ordinary form or thank-you.
+    var revisit = ENTRY === 'revisit';
+    ENTRY = '';
 
     function startForm(){
       var draft = loadDraft();
@@ -806,7 +814,8 @@
           '<button class="thanks-skip" type="button" data-revisit-home>no changes \u2014 take me to the site \u2192</button>' +
         '</div>';
       root.querySelector('[data-revisit-edit]').addEventListener('click', startForm);
-      root.querySelector('[data-revisit-home]').addEventListener('click', function(){ location.href = '/'; });
+      // In the sheet (onSent closes it) the home page is already underneath.
+      root.querySelector('[data-revisit-home]').addEventListener('click', onSent || function(){ location.href = '/'; });
     } else if (alreadyDone && prev) {
       renderThanks();
     } else {
@@ -978,4 +987,11 @@
 
   // Last, so nothing else is half-built when the sheet goes up.
   maybePrompt();
+
+  /* Sign-in lands here: /?rsvp=1 for a guest who has not replied, /?revisit=1
+     for one who has (asked once whether anything changed). Both open the RSVP
+     as the full-screen sheet over the home page, so finishing or closing it
+     leaves the guest on the home page. The /rsvp page used to be the landing,
+     but it drew the same form in an older, boxed style. */
+  if (!inline && ENTRY) openSheet();
 })();

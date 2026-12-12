@@ -1,6 +1,9 @@
 <!doctype html>
 <html lang="en">
 <head>
+<!-- The RSVP is the full-screen sheet over the home page now; this address is
+     kept so old links and emails still work. -->
+<script>location.replace('/?' + (/[?&]revisit=1/.test(location.search) ? 'revisit' : 'rsvp') + '=1');</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta property="og:type" content="website">
@@ -92,7 +95,7 @@ html.sj-veil .sjsheet{z-index:2800}</style>
   <script src="upload.js?v=20261211f" defer></script>
   <script src="drawer.js?v=20261211f" defer></script>
   <script src="outab.js?v=20260805a" defer></script>
-  <script src="rsvpform.js?v=20261212a" defer></script>
+  <script src="rsvpform.js?v=20261212b" defer></script>
   <script src="notes.js?v=20261211g" defer></script>
 </body>
 </html>

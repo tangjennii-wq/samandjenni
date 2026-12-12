@@ -271,6 +271,7 @@ export default async function handler(req, res) {
   const m = (req.url || '').match(/[?&]next=([^&]*)/);
   const want = m ? decodeURIComponent(m[1]).replace(/\.html$/, '') : '';
   let next = (want && want !== 'index' && NEXT_ALLOWED.has(want)) ? '/' + want + '.html' : '/';
+  if (next === '/rsvp.html') next = '/';   // the RSVP is a sheet over the home page now
 
   /* Ask here, not in the browser.
      account.js used to decide whether to show the details panel by making two
@@ -296,11 +297,11 @@ export default async function handler(req, res) {
   if (next === '/') {
     let replied = null;
     try { replied = await rpc('household_rsvped', matched); } catch (e) {}
-    if (replied === false) { toRsvp = true; next = '/rsvp.html'; }
+    if (replied === false) { toRsvp = true; next = '/?rsvp=1'; }
     else if (replied === true) {
       const had = ((req.headers && req.headers.cookie) || '').match(/(?:^|;\s*)sj_asked=([^;]*)/);
       if (!had || decodeURIComponent(had[1]) !== matched) {
-        toRsvp = true; next = '/rsvp.html?revisit=1'; asked = matched;
+        toRsvp = true; next = '/?revisit=1'; asked = matched;
       }
     }
   }
