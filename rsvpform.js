@@ -284,15 +284,15 @@
   var CT_ADDR  = 'Chinese Tuxedo, 5 Doyers St, New York, NY 10013';
   var PIE_ADDR = 'The Pierre, 2 E 61st St, New York, NY 10065';
   var EVENTS = [
-    { k:'thursday',  name:'welcome hang',     when:'Thu Mar 18', where:'TBD',            show: seesEv([1, 5]),
+    { k:'thursday',  name:'welcome hang',     when:'Thu Mar 18', where:'time + place TBD — something casual', show: seesEv([1, 5]),
       cal:'20270318/20270319', at:'New York, NY' },
-    { k:'rehearsal', name:'rehearsal dinner', when:'Fri Mar 19', where:'Chinese Tuxedo', url:CT,  show: seesEv([1, 2, 6]),
-      cal:'20270319T223000Z/20270320T003000Z', at:CT_ADDR },
-    { k:'friday',    name:'welcome party',    when:'Fri Mar 19', where:'Chinese Tuxedo', url:CT,  show: seesEv([1, 2, 3, 5, 6]),
+    { k:'rehearsal', name:'rehearsal dinner', when:'Fri Mar 19 · 6:00 pm', where:'Chinese Tuxedo', url:CT,  show: seesEv([1, 2, 6]),
+      cal:'20270319T220000Z/20270320T003000Z', at:CT_ADDR },
+    { k:'friday',    name:'welcome party',    when:'Fri Mar 19 · 8:30 pm', where:'Chinese Tuxedo', url:CT,  show: seesEv([1, 2, 3, 5, 6]),
       cal:'20270320T003000Z/20270320T030000Z', at:CT_ADDR },
-    { k:'saturday',  name:'The Wedding',      when:'Sat Mar 20', where:'The Pierre',     url:PIE, show: true,
+    { k:'saturday',  name:'The Wedding',      when:'Sat Mar 20 · 6:00 pm', where:'The Pierre',     url:PIE, show: true,
       cal:'20270320T220000Z/20270321T034500Z', at:PIE_ADDR },
-    { k:'sunday',    name:'farewell brunch',  when:'Sun Mar 21', where:'TBD',            show: seesEv([1, 5, 6]),
+    { k:'sunday',    name:'farewell brunch',  when:'Sun Mar 21', where:'Tartine, tentatively', show: seesEv([1, 5, 6]),
       cal:'20270321/20270322', at:'New York, NY' }
   ].filter(function(e){ return e.show; });
 
@@ -419,21 +419,20 @@
   function thanksHTML(calHtml, coming){
     return '' +
       '<div class="note-thanks">' +
-        '<div class="note-h">Thank you \u2661</div>' +
-        '<p class="note-sub">your reply is in \u2014 ' + (coming === false ? 'we\u2019ll miss you.' : 'we can\u2019t wait.') + '</p>' +
-        calHtml +
-        // Was two sentences of explanation above a full-width red slab. The
-        // button says what it does, so the paragraph only has to say how long
-        // it takes \u2014 and the pill is the same size as every other pill.
-        '<p class="thanks-ask">One quick thing while you\u2019re here.</p>' +
-        '<div class="note-row3">' +
-          '<button class="note-btn" type="button" data-note-open>Leave a note \u2192</button>' +
-          // A pill beside the note button, not a small text link under
-          // everything: changing a reply should be as easy to find as it is to do.
+        // Thank you on the left, Edit RSVP on the right of it.
+        '<div class="thanks-head">' +
+          '<div class="note-h">Thank you \u2661</div>' +
           '<button class="thanks-edit" type="button" data-edit-rsvp>Edit RSVP</button>' +
         '</div>' +
-        '<button class="thanks-skip" type="button" data-close>skip \u2014 all done</button>' +
-      '</div>';
+        '<p class="note-sub">your reply is in \u2014 ' + (coming === false ? 'we\u2019ll miss you.' : 'we can\u2019t wait.') + '</p>' +
+        calHtml +
+      '</div>' +
+      // The note form itself, on the same screen: notes.js fills this in.
+      // If it is not loaded, a button that opens the note sheet stands in.
+      '<div class="thanks-note" data-thanks-note>' +
+        '<div class="note-row3"><button class="note-btn" type="button" data-note-open>Leave a note \u2192</button></div>' +
+      '</div>' +
+      '<button class="thanks-skip" type="button" data-close>skip \u2014 all done</button>';
   }
 
   /* ── wiring ──────────────────────────────────────────────────────── */
@@ -774,6 +773,11 @@
 
       var editBtn = root.querySelector('[data-edit-rsvp]');
       if (editBtn) editBtn.addEventListener('click', renderForm);
+
+      var noteSlot = root.querySelector('[data-thanks-note]');
+      if (noteSlot && window.SJNotes && window.SJNotes.mount) {
+        window.SJNotes.mount(noteSlot, onSent || function(){ location.href = '/'; });
+      }
     }
 
     /* ── initial render ──────────────────────────────────────────── */
@@ -885,13 +889,49 @@
   // The sheet itself now lives in drawer.js, shared with the note form — it
   // gained a focus trap, focus restore and a scroll lock that this one-off
   // version never had.
+  /* A reply made on another device, or before this browser was cleared, is
+     not in localStorage, so "Change my RSVP" opened an empty form and the RSVP
+     button behaved as if nothing had been sent. Ask the database for the
+     household's latest reply first. Skipped when sign-in has just told us there
+     is none (?rsvp=1), and a "none" answer is remembered for the session, so a
+     new guest never waits on it. A failure or a slow answer falls through to
+     the plain form. */
+  var NONE_KEY = nskey('sj-rsvp-none');
+  function loadServerReply(skip){
+    if (prev || skip || !who || !window.SJUpload || !window.SJUpload.rpc) return Promise.resolve();
+    try { if (sessionStorage.getItem(NONE_KEY) === '1') return Promise.resolve(); } catch(e){}
+    var ask = window.SJUpload.rpc('household_rsvp_latest', window.SJUpload.guestKey()).then(function(r){
+      if (prev) return;
+      if (!r || !r.events || !Array.isArray(r.guests) || !r.guests.length) {
+        try { sessionStorage.setItem(NONE_KEY, '1'); } catch(e){}
+        return;
+      }
+      prev = { tier: tier, party_size: r.guests.length, events: r.events, guests: r.guests, photo_path: '' };
+      PRE.name  = (r.guests[0] && r.guests[0].name)  || PRE.name;
+      PRE.email = (r.guests[0] && r.guests[0].email) || PRE.email;
+      PRE.party = r.guests.length;
+      try {
+        localStorage.setItem(DONE_KEY, '1');
+        localStorage.setItem(DATA_KEY, JSON.stringify(prev));
+      } catch(e){}
+    }).catch(function(){});
+    var giveUp = new Promise(function(res){ setTimeout(res, 2500); });
+    return Promise.race([ask, giveUp]);
+  }
+
   function openSheet(){
     if (!window.SJSheet) return;
+    var skip = ENTRY === 'rsvp';
     return window.SJSheet.open({
       label: 'RSVP',
       className: SHEET_RED ? 'sjsheet--red' : '',
       // no html: wire() renders into the body itself, as it does inline
-      onMount: function(api){ wire(api.body, 's', api.close); }
+      onMount: function(api){
+        loadServerReply(skip).then(function(){
+          if (!api.body.isConnected) return;     // closed while we waited
+          wire(api.body, 's', api.close);
+        });
+      }
     }).close;
   }
 
