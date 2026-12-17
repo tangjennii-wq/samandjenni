@@ -4196,3 +4196,18 @@ html, body{ overscroll-behavior-y:none; }
   #sjrsvp .rsvp-body{ padding:16px 16px 0; }
   #sjrsvp .note-thanks{ padding:24px 16px 0; }
 }
+
+
+/* ── RSVP thank-you, Dec 17: "Thank you" with Edit RSVP to its right, then the
+   note form on the same screen. ─────────────────────────────────────────── */
+.thanks-head{ display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; }
+.thanks-head .note-h{ margin:0; }
+.thanks-head .thanks-edit{ flex:0 0 auto; height:40px; min-height:0; padding:0 20px; align-self:center; }
+.sjsheet .thanks-head .thanks-edit{ height:40px; min-height:0; align-self:center; }
+.thanks-note{ margin-top:34px; padding-top:30px; border-top:1px solid var(--line, #e6e2dc); }
+.thanks-note .note-card{ background:none; border:0; box-shadow:none; padding:0; margin:0; }
+.thanks-note > .note-row3{ display:flex; justify-content:center; }
+@media (max-width:600px){
+  .thanks-note{ margin-top:26px; padding-top:22px; }
+  .thanks-head .thanks-edit{ height:38px; padding:0 16px; }
+}

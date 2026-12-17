@@ -129,7 +129,7 @@
       Object.keys(cache).forEach(function(k){ cache[k] = ''; });
       var card = root.querySelector('.note-card') || root;
       card.innerHTML = '<div class="note-thanks">' +
-        '<div class="note-h">Thank you \u2661</div>' +
+        '<div class="note-h">' + (p === 't' ? 'Got your note \u2661' : 'Thank you \u2661') + '</div>' +
         '<p class="note-sub">we\u2019ve got it \u2014 see you in New York.</p>' +
         // Last step: confirm where the paper invitation should go. That is the
         // one thing we cannot work out for them, and the reason this chain
@@ -141,6 +141,12 @@
         '</div>' +
         '<button class="thanks-skip" type="button" data-close>no thanks, all done</button>' +
         '</div>';
+      // On the RSVP thank-you the screen already ends in its own "all done"
+      // link; one is enough once the note is in.
+      if (p === 't' && root.parentNode) {
+        var dup = root.parentNode.querySelector('.thanks-skip:not(.note-thanks .thanks-skip)');
+        if (dup && !card.contains(dup)) dup.remove();
+      }
       var skipN = card.querySelector('[data-close]');
       /* Same dead-control bug: the inline mount on rsvp.html calls wire()
          without onSent, so this was rendered and never bound. */
@@ -161,6 +167,12 @@
       return;
     });
   }
+
+  // The RSVP thank-you puts this form on its own screen, straight after Send.
+  window.SJNotes = { mount: function (el, onSent) {
+    el.innerHTML = '<div class="note-card note-card--sheet">' + formHTML('t', '') + '</div>';
+    wire(el, 't', onSent);
+  } };
 
   if (inline) {
     inline.innerHTML = '<div class="note-card">' + formHTML('n', inline.getAttribute('data-intro') || '') + '</div>';
