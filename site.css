@@ -4211,3 +4211,6 @@ html, body{ overscroll-behavior-y:none; }
   .thanks-note{ margin-top:26px; padding-top:22px; }
   .thanks-head .thanks-edit{ height:38px; padding:0 16px; }
 }
+
+/* Thursday and brunch now carry a few words, not just "TBD": sentence case. */
+.rsvp-ev .ev-tbd{ text-transform:none; font-size:inherit; letter-spacing:0; }
