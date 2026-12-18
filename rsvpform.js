@@ -422,9 +422,15 @@
         // Edit is a quiet text link after the sentence: a pill beside the
         // heading crowded the top of the screen.
         '<div class="note-h">Thank you \u2661</div>' +
-        '<p class="note-sub">your reply is in \u2014 ' + (coming === false ? 'we\u2019ll miss you.' : 'we can\u2019t wait.') +
-          ' <button class="thanks-editlink" type="button" data-edit-rsvp>edit RSVP</button></p>' +
-        calHtml +
+        '<p class="note-sub">your reply is in \u2014 ' + (coming === false ? 'we\u2019ll miss you.' : 'we can\u2019t wait.') + '</p>' +
+        // Two quiet links. The calendar buttons stay folded away until asked
+        // for; five pills between the thank-you and the note crowded the screen.
+        '<p class="thanks-links">' +
+          '<button class="thanks-editlink" type="button" data-edit-rsvp>edit RSVP</button>' +
+          (calHtml ? '<span aria-hidden="true">\u00b7</span>' +
+            '<button class="thanks-editlink" type="button" data-cal-toggle aria-expanded="false">add to calendar</button>' : '') +
+        '</p>' +
+        (calHtml ? '<div data-cal-wrap hidden>' + calHtml + '</div>' : '') +
       '</div>' +
       // The note form itself, on the same screen: notes.js fills this in.
       // If it is not loaded, a button that opens the note sheet stands in.
@@ -553,7 +559,6 @@
       var yes = EVENTS.filter(function(e){ return answers[e.k] === 'yes'; });
       if (!yes.length) return '';
       return '<div class="thanks-cal">' +
-        '<p class="thanks-cal-h">Add ' + (yes.length > 1 ? 'these' : 'it') + ' to your calendar</p>' +
         yes.map(function(e){
           return '<a class="cal-chip" href="' + calLink(e) + '" target="_blank" rel="noopener">' +
             '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
@@ -772,6 +777,12 @@
 
       var editBtn = root.querySelector('[data-edit-rsvp]');
       if (editBtn) editBtn.addEventListener('click', renderForm);
+
+      var calT = root.querySelector('[data-cal-toggle]'), calW = root.querySelector('[data-cal-wrap]');
+      if (calT && calW) calT.addEventListener('click', function(){
+        calW.hidden = !calW.hidden;
+        calT.setAttribute('aria-expanded', String(!calW.hidden));
+      });
 
       var noteSlot = root.querySelector('[data-thanks-note]');
       if (noteSlot && window.SJNotes && window.SJNotes.mount) {

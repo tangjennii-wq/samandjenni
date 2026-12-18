@@ -4218,3 +4218,9 @@ html, body{ overscroll-behavior-y:none; }
 /* Edit RSVP as a text link in the thank-you sentence. */
 .thanks-editlink{ background:none; border:0; padding:6px 0 6px 6px; margin:0; font:inherit; color:var(--red, #e63b2e);
   text-decoration:underline; text-underline-offset:3px; cursor:pointer; white-space:nowrap; }
+
+/* Thank-you links row: edit RSVP · add to calendar. */
+.thanks-links{ margin:10px 0 0; display:flex; align-items:center; gap:10px; flex-wrap:wrap; font-size:14px; color:#a2907a; }
+.thanks-links .thanks-editlink{ padding:8px 0; }
+[data-cal-wrap]{ margin-top:6px; }
+[data-cal-wrap][hidden]{ display:none; }
