@@ -4224,3 +4224,9 @@ html, body{ overscroll-behavior-y:none; }
 .thanks-links .thanks-editlink{ padding:8px 0; }
 [data-cal-wrap]{ margin-top:6px; }
 [data-cal-wrap][hidden]{ display:none; }
+
+/* Note form: every answer gets the same outlined box as the memory field. */
+.sjsheet .note-card--sheet input.note-f{
+  border:1px solid var(--line) !important; border-radius:var(--r-sm) !important;
+  padding:10px 12px; height:auto; min-height:46px; margin-top:6px; box-sizing:border-box; width:100%; }
+.sjsheet .note-card--sheet input.note-f:focus{ border-color:var(--red) !important; outline:none; }
