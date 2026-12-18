@@ -419,12 +419,11 @@
   function thanksHTML(calHtml, coming){
     return '' +
       '<div class="note-thanks">' +
-        // Thank you on the left, Edit RSVP on the right of it.
-        '<div class="thanks-head">' +
-          '<div class="note-h">Thank you \u2661</div>' +
-          '<button class="thanks-edit" type="button" data-edit-rsvp>Edit RSVP</button>' +
-        '</div>' +
-        '<p class="note-sub">your reply is in \u2014 ' + (coming === false ? 'we\u2019ll miss you.' : 'we can\u2019t wait.') + '</p>' +
+        // Edit is a quiet text link after the sentence: a pill beside the
+        // heading crowded the top of the screen.
+        '<div class="note-h">Thank you \u2661</div>' +
+        '<p class="note-sub">your reply is in \u2014 ' + (coming === false ? 'we\u2019ll miss you.' : 'we can\u2019t wait.') +
+          ' <button class="thanks-editlink" type="button" data-edit-rsvp>edit RSVP</button></p>' +
         calHtml +
       '</div>' +
       // The note form itself, on the same screen: notes.js fills this in.

@@ -4214,3 +4214,7 @@ html, body{ overscroll-behavior-y:none; }
 
 /* Thursday and brunch now carry a few words, not just "TBD": sentence case. */
 .rsvp-ev .ev-tbd{ text-transform:none; font-size:inherit; letter-spacing:0; }
+
+/* Edit RSVP as a text link in the thank-you sentence. */
+.thanks-editlink{ background:none; border:0; padding:6px 0 6px 6px; margin:0; font:inherit; color:var(--red, #e63b2e);
+  text-decoration:underline; text-underline-offset:3px; cursor:pointer; white-space:nowrap; }
