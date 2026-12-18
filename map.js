@@ -36,6 +36,7 @@
     { n: 'Cote', cat: 'eat', area: 'Gramercy', boro: 'manhattan', fav: false, lat: 40.74129, lng: -73.99127, note: 'Flatiron', url: 'https://www.google.com/maps/search/?api=1&query=Cote%20Flatiron%20New%20York' },
     { n: 'Shmoné', cat: 'eat', area: 'Greenwich', boro: 'manhattan', fav: false, lat: 40.73328, lng: -73.99862, note: 'Greenwich Village', url: 'https://www.google.com/maps/search/?api=1&query=Shmon%C3%A9%20Greenwich%20Village%20New%20York' },
     { n: 'Oiji Mi', cat: 'eat', area: 'Gramercy', boro: 'manhattan', fav: true, lat: 40.73938, lng: -73.99191, note: 'Flatiron', url: 'https://www.google.com/maps/search/?api=1&query=Oiji%20Mi%20Flatiron%20New%20York' },
+    { n: 'Bōm', cat: 'eat', area: 'Gramercy', boro: 'manhattan', fav: false, lat: 40.73948, lng: -73.99176, note: 'Flatiron', url: 'https://www.google.com/maps/search/?api=1&query=B%C5%8Dm%20Flatiron%20New%20York' },
     { n: 'Claud', cat: 'eat', area: 'East Village', boro: 'manhattan', fav: false, lat: 40.73087, lng: -73.98956, note: 'East Village', url: 'https://www.google.com/maps/search/?api=1&query=Claud%20East%20Village%20New%20York' },
     { n: 'Rezdora', cat: 'eat', area: 'Gramercy', boro: 'manhattan', fav: false, lat: 40.73910, lng: -73.98943, note: 'Flatiron', url: 'https://www.google.com/maps/search/?api=1&query=Rezdora%20Flatiron%20New%20York' },
     { n: 'Chambers', cat: 'eat', area: 'Tribeca', boro: 'manhattan', fav: true, lat: 40.71471, lng: -74.00761, note: 'Tribeca', url: 'https://www.google.com/maps/search/?api=1&query=Chambers%20Tribeca%20New%20York' },
