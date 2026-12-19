@@ -82,7 +82,7 @@ window.SJ_FEATURES = { overUnder: false };
   // Friday party and the Pierre's street address.
   var signedIn = !!guest;
   var tier = !signedIn ? 0
-           : (/^[1-6]$/.test(rawTier) ? parseInt(rawTier, 10) : 4);
+           : (/^[1-7]$/.test(rawTier) ? parseInt(rawTier, 10) : 4);
 
   // Tiers 1-4 nest: 1 contains 2 contains 3 contains 4. TIER 5 DOES NOT.
   // It is the residency crowd -- Thursday, the welcome party, the wedding and
@@ -91,18 +91,19 @@ window.SJ_FEATURES = { overUnder: false };
   // explicit membership check rather than `tier <= n`. Any new code that
   // reaches for a `<=` comparison on tier will silently invite tier 5 to the
   // rehearsal, or drop them from Friday.
+  // TIER 7 is welcome party + wedding + brunch (tier 3 plus Sunday).
   // TIER 6 is also outside the nesting: Sylvia, with Jenni's mum -- the
   // rehearsal dinner, the welcome party, the wedding and brunch (no Thursday).
   function sees_(list){ return list.indexOf(tier) > -1; }
   var sees = {
     thursday:  sees_([1, 5]),
     rehearsal: sees_([1, 2, 6]),
-    friday:    sees_([1, 2, 3, 5, 6]),   // Friday welcome party
+    friday:    sees_([1, 2, 3, 5, 6, 7]),   // Friday welcome party
     saturday:  true,                  // the wedding itself is public, minus the details
-    sunday:    sees_([1, 5, 6]),      // brunch = Thursday's group, plus tier 6
+    sunday:    sees_([1, 5, 6, 7]),      // brunch = Thursday's group, plus tier 6
     // Chinese Tuxedo itself (travel directions, map pin): anyone at either
     // Friday event there -- the welcome party, or tier 6's rehearsal dinner.
-    fridayvenue: sees_([1, 2, 3, 5, 6])
+    fridayvenue: sees_([1, 2, 3, 5, 6, 7])
   };
 
   document.documentElement.setAttribute('data-tier', String(tier));
