@@ -199,7 +199,7 @@ export default async function handler(req, res) {
     }
     const hit = Array.isArray(rows) ? rows[0] : rows;
     const t = hit && Number(hit.tier);
-    if (!hit || !hit.key || !(t >= 1 && t <= 6)) {
+    if (!hit || !hit.key || !(t >= 1 && t <= 7)) {
       res.writeHead(302, { Location: gate('e=list') });
       return res.end();
     }

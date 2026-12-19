@@ -25,7 +25,7 @@
      the rest of the site and this file never got the same treatment.
      Unknown now falls to 4 (wedding only) because 4 is the least permissive tier
      that exists; 3 was never a safe default once 4 was introduced. */
-  var tier = /^[0-6]$/.test(rawTier) ? parseInt(rawTier, 10) : 4;
+  var tier = /^[0-7]$/.test(rawTier) ? parseInt(rawTier, 10) : 4;
   // Tier 5 sits outside the 1>2>3>4 nesting -- everything except the
   // rehearsal dinner -- so these are membership tests, not `<=`.
   function seesEv(list){ return list.indexOf(tier) > -1; }
@@ -288,11 +288,11 @@
       cal:'20270318/20270319', at:'New York, NY' },
     { k:'rehearsal', name:'rehearsal dinner', when:'Fri Mar 19 · 6:00 pm', where:'Chinese Tuxedo', url:CT,  show: seesEv([1, 2, 6]),
       cal:'20270319T220000Z/20270320T003000Z', at:CT_ADDR },
-    { k:'friday',    name:'welcome party',    when:'Fri Mar 19 · 8:30 pm', where:'Chinese Tuxedo', url:CT,  show: seesEv([1, 2, 3, 5, 6]),
+    { k:'friday',    name:'welcome party',    when:'Fri Mar 19 · 8:30 pm', where:'Chinese Tuxedo', url:CT,  show: seesEv([1, 2, 3, 5, 6, 7]),
       cal:'20270320T003000Z/20270320T030000Z', at:CT_ADDR },
     { k:'saturday',  name:'The Wedding',      when:'Sat Mar 20 · 6:00 pm', where:'The Pierre',     url:PIE, show: true,
       cal:'20270320T220000Z/20270321T034500Z', at:PIE_ADDR },
-    { k:'sunday',    name:'farewell brunch',  when:'Sun Mar 21', where:'Tartine, tentatively', show: seesEv([1, 5, 6]),
+    { k:'sunday',    name:'farewell brunch',  when:'Sun Mar 21', where:'Tartine, tentatively', show: seesEv([1, 5, 6, 7]),
       cal:'20270321/20270322', at:'New York, NY' }
   ].filter(function(e){ return e.show; });
 
