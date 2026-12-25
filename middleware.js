@@ -47,7 +47,7 @@ const PUBLIC_PATHS = new Set([
 // a redirect is how you end up with an open redirect pointing somewhere else.
 export const NEXT_ALLOWED = new Set([
   'index', 'weekend', 'recommendations', 'travel', 'faq', 'rsvp',
-  'over-under', 'stay',
+  'over-under', 'stay', 'registry',
 ]);
 
 function parseCookies(header) {

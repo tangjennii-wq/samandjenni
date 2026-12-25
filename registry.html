@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://samandjenni.com/">
+<meta property="og:site_name" content="shlang wedding">
+<meta property="og:title" content="sam + jenni">
+<meta property="og:description" content="a private page for our guests">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="sam + jenni">
+<meta name="twitter:description" content="a private page for our guests">
+<meta name="robots" content="noindex, nofollow">
+<title>Registry · sam + jenni</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="stylesheet" href="site.css?v=20261225a">
+<script>/* Preflight veil. Runs before first paint: if the gate told us this guest
+   still owes us their details, hold the page behind an opaque layer so the
+   home page and the hero film never flash before the panel. account.js lifts
+   it once the sheet is mounted; the timeout below guarantees it lifts even if
+   Supabase is unreachable, so nobody is ever stranded on a blank screen. */
+if(/[?&]details=1\b/.test(location.search)){document.documentElement.className+=' sj-veil';
+setTimeout(function(){document.documentElement.classList.remove('sj-veil')},2500);}</script>
+<style>html.sj-veil::before{content:'';position:fixed;inset:0;background:#FBF8F3;z-index:2790}
+html.sj-veil body{overflow:hidden}
+html.sj-veil .sjsheet{z-index:2800}</style>
+</head>
+<body class="has-mobile-actions">
+<div class="topbar">
+  <header class="crest">
+    <div class="crest-name"><a href="index.html">Sam + Jenni</a></div>
+    <div class="crest-tag"><span data-dates-short>3.20.27</span> · new york, new york</div>
+  </header>
+  <nav class="sitenav">
+    <a href="index.html"><svg class="nav-home-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.6V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.6"/><path d="M9.5 21v-6h5v6"/></svg><span class="nav-word">home</span></a>
+    <a href="weekend.html">events</a>
+    <a href="recommendations.html"><span class="nav-long">NYC recs</span><span class="nav-brief">recs</span></a>
+    <a href="travel.html"><svg class="nav-plane" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.8 19.2 16 11l3.5-3.5a2.1 2.1 0 0 0-3-3L13 8 4.8 6.2a1 1 0 0 0-.9 1.7l6 3.4-2.2 3.3-2.6-.4a.8.8 0 0 0-.7 1.3l2.3 2.6 2.6 2.3a.8.8 0 0 0 1.3-.7l-.4-2.6 3.3-2.2 3.4 6a1 1 0 0 0 1.7-.9Z"/></svg><span class="nav-long">hotels</span><span class="nav-brief">hotels/?&#8217;s</span></a>
+    <a class="nav-faq" href="faq.html">FAQ</a>
+    <a class="active" href="registry.html">registry</a>
+    <button type="button" class="nav-ou" data-ou-open aria-label="Over/under"><span class="nav-long">over/under</span><span class="nav-brief">+/−</span></button>
+      <span class="nav-actions">
+        <a class="nav-act nav-act--rsvp" href="rsvp.html" data-rsvp-open>RSVP</a>
+        <button type="button" class="nav-act nav-act--note" data-note-open>Note</button>
+      </span>
+      <span class="nav-cta">
+      <a class="cta-btn cta-primary" href="rsvp.html" data-rsvp-open>RSVP</a>
+      <button type="button" class="cta-btn" data-note-open>Leave a note</button>
+    </span>
+      <span class="nav-acct">
+        <button type="button" class="acct-btn" aria-expanded="false" aria-label="Your details">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
+        </button>
+      </span>
+  </nav>
+  </div>
+
+  <div class="mobile-actions">
+    <a class="ma-btn ma-rsvp" href="rsvp.html" data-rsvp-open>RSVP</a>
+    <button type="button" class="ma-btn ma-note" data-note-open>Leave a note</button>
+  </div>
+
+
+
+  <section class="sect" id="registry">
+    <div class="wrap">
+      <div class="titlestack">
+        <a class="ts-rsvp" href="rsvp.html" data-rsvp-open>RSVP</a>
+        <button type="button" class="ts-note" data-note-open hidden>Note</button>
+        <button type="button" class="ts-done" data-rsvp-open hidden>RSVP <span>&#10003;</span></button>
+      </div>
+      <h2>Registry</h2>
+      <div class="rule"></div>
+      <p class="faq-lede">Having you there is the gift. If you&rsquo;d like to give something anyway, here are a few things we&rsquo;d love.</p>
+      <div id="sjregistry" class="reg"></div>
+    </div>
+  </section>
+
+  <div class="sfoot">New York or nowhere · #shlang <span class="heart">♥</span></div>
+  <script src="personalize.js?v=20261219a" defer></script>
+  <script src="mobilenav.js?v=20260830l" defer></script>
+  <script src="account.js?v=20261211g" defer></script>
+  <script src="cal.js?v=20261219a" defer></script>
+  <script src="upload.js?v=20261219a" defer></script>
+  <script src="drawer.js?v=20261211f" defer></script>
+  <script src="outab.js?v=20260805a" defer></script>
+  <script src="rsvpform.js?v=20261219a" defer></script>
+  <script src="notes.js?v=20261217b" defer></script>
+  <script src="registry.js?v=20261225a" defer></script>
+</body>
+</html>
