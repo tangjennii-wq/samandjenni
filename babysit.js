@@ -10,6 +10,8 @@
     if (d) d.open = true;
   }
 
+  f.addEventListener('input', function () { say(''); });
+
   f.addEventListener('submit', function (e) {
     e.preventDefault();
     var nights = [].slice.call(f.querySelectorAll('.sit-nights input:checked')).map(function (i) { return i.value; });
